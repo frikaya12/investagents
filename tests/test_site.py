@@ -93,7 +93,7 @@ ALLOWED_NUMBERS = {
     "95",  # niveau des intervalles de confiance
     "1", "0,75", "0,25", "0",  # valeurs de α fixées à l'avance
     "7B", "2.5",  # Qwen2.5 7B
-    "4.0", "1.0",  # licences CC BY 4.0, ODbL 1.0
+    "4.0", "1.0", "2.0",  # licences CC BY 4.0, ODbL 1.0, Apache 2.0
 }  # fmt: skip
 
 
@@ -185,7 +185,11 @@ def test_links_and_resources():
         if h.startswith("#"):
             assert h == "#" or h[1:] in p.ids, f"ancre morte : {h}"
         elif not h.startswith("https://"):
-            assert (ROOT / "docs" / h.split("#")[0]).exists(), f"fichier absent : {h}"
+            path, _, frag = h.partition("#")
+            target = ROOT / "docs" / path
+            assert target.exists(), f"fichier absent : {h}"
+            if frag:
+                assert f'id="{frag}"' in target.read_text(encoding="utf-8"), f"ancre morte : {h}"
     # aucune ressource externe chargée (pas de police, script ni image tiers : pas de traqueur)
     assert not [s for s in p.src if s.startswith(("http:", "https:", "//"))]
     assert not re.search(r"@import|url\(\s*['\"]?https?:", html)
