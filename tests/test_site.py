@@ -141,32 +141,93 @@ def test_chart_data_match_json():
     assert all(fail[k] == y for k, y, _ in d["frontier"]["pool"])
 
 
-def test_excerpt_quotes_are_verified_committee_citations():
-    ex = page_data()["excerpt"]
+def _committee():
     recs = {}
     for line in (ROOT / "experiments/blocC/kaggle_run1/results.jsonl").open(encoding="utf-8"):
         if line.strip():
             r = json.loads(line)
             recs[r["key"]] = r
-    r = recs[ex["key"]]
-    assert r["split"] == "test"
-    cited = {}
-    for c in r["citations"]:
-        assert c["valid"]
-        cited.update(zip(c["sentence_ids"], c["cited_text"], strict=True))
-    for s in ex["sentences"]:
-        assert cited[s["id"]] == s["text"]
-    claims = {(a["criterion"], a["stance"]): a for a in r["debate"]["arguments"]}
-    for a in ex["arguments"]:
-        assert claims[(a["criterion"], a["stance"])]["claim"] == a["claim"]
-        assert set(a["ids"]) <= {s["id"] for s in ex["sentences"]}
-    # pas de nom de projet dans la page
+    return recs
+
+
+def test_replay_quotes_are_verified_committee_citations():
+    """Replay : chaque phrase, chaque argument, chaque note est celle des sorties du comité."""
     import csv
 
+    recs = _committee()
     with (ROOT / "experiments/blocC/sample.csv").open(encoding="utf-8") as fh:
-        row = next(x for x in csv.DictReader(fh) if x["key"] == ex["key"])
+        rows = {x["key"]: x for x in csv.DictReader(fh)}
     html = INDEX.read_text(encoding="utf-8")
-    assert row["project_name"] not in html and row["project_id"] not in html
+    replay = page_data()["replay"]
+    assert len(replay) == 5
+    for ex in replay:
+        r = recs[ex["key"]]
+        assert r["split"] == "test"
+        cited = {}
+        for c in r["citations"]:
+            assert c["valid"]
+            cited.update(zip(c["sentence_ids"], c["cited_text"], strict=True))
+        for s in ex["sentences"]:
+            assert cited[s["id"]] == s["text"]
+        claims = {(a["criterion"], a["stance"]): a for a in r["debate"]["arguments"]}
+        assert len(ex["arguments"]) == len(claims) == 10
+        for a in ex["arguments"]:
+            assert claims[(a["criterion"], a["stance"])]["claim"] == a["claim"]
+            assert claims[(a["criterion"], a["stance"])]["sentence_ids"] == a["ids"]
+        assert ex["scores"] == {s["criterion"]: s["score"] for s in r["judge"]["scores"]}
+        assert (ex["n_valid"], ex["n_citations"]) == (len(r["citations"]), len(r["citations"]))
+        row = rows[ex["key"]]
+        assert ex["failure"] == int(row["y_fail"])
+        assert row["project_name"] not in html and row["project_id"] not in html
+    assert "Relecture d'un débat enregistré, pas un appel en direct." in html
+
+
+def test_replay_selection_follows_the_rule():
+    """Les 5 projets sont ceux de la règle (4 premiers succès, premier échec du test qui passent
+    les filtres), recalculée ici indépendamment de site.py. Vérifie aussi la phrase de la page :
+    un seul échec du test passe les filtres d'identité."""
+    import csv
+    import unicodedata
+
+    import geonamescache
+
+    def norm(t):
+        t = t.replace(chr(0x2019), "'")
+        return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
+
+    words = sorted({norm(t) for t in j("experiments/blocE/country_terms.json")["phrases"]
+                    if len(t) > 3}, key=len, reverse=True)  # fmt: skip
+    country = re.compile(r"\b(" + "|".join(map(re.escape, words)) + r")\b")
+    gc = geonamescache.GeonamesCache()
+    big = {c["name"] for c in gc.get_cities().values()
+           if c["population"] >= 300_000 and len(c["name"]) >= 4}  # fmt: skip
+    cities = sorted(big, key=len, reverse=True)
+    city = re.compile(r"\b(" + "|".join(map(re.escape, cities)) + r")\b")
+    codes = sorted({c["iso3"] for c in gc.get_countries().values()} | {"DRC", "PRC", "UAE", "USA"})
+    sigle = re.compile(r"(?<![A-Za-z])(" + "|".join(codes) + r"|G[Oo][A-Z])(?![A-Za-z])")
+    with (ROOT / "experiments/blocC/sample.csv").open(encoding="utf-8") as fh:
+        rows = {x["key"]: x for x in csv.DictReader(fh)}
+    recs = _committee()
+    passing = []
+    for k in sorted(recs, key=lambda k: int(rows[k]["order"])):
+        r = recs[k]
+        if r["split"] != "test" or not r.get("judge") or not r.get("debate"):
+            continue
+        shown = json.dumps([r["debate"], r["citations"], r["judge"]], ensure_ascii=False)
+        if country.search(norm(shown)) or city.search(shown) or sigle.search(shown):
+            continue
+        if chr(0xFFFD) in shown or not all(c["valid"] for c in r["citations"]):
+            continue
+        ids = {(a["criterion"], a["stance"]): a["sentence_ids"] for a in r["debate"]["arguments"]}
+        same = sum(ids[(c, "pro")] == ids[(c, "contra")] for c, st in ids if st == "pro")
+        if len(ids) != 10 or same > 1:
+            continue
+        passing.append((k, int(rows[k]["y_fail"])))
+    succ = [k for k, y in passing if y == 0][:4]
+    fail = [k for k, y in passing if y == 1]
+    assert len(fail) == 1, "la page dit « un seul échec du test passe ce filtre »"
+    expected = [k for k, _ in passing if k in set(succ) | {fail[0]}]
+    assert [p["key"] for p in page_data()["replay"]] == expected
 
 
 @pytest.mark.parametrize(

@@ -112,6 +112,36 @@
     .verify { grid-template-columns: 1fr; }
   }
 
+  /* replay */
+  .replay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 28px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .picks button { font: 500 12px var(--mono); color: var(--bone-2); background: transparent; border: 1px solid var(--rule);
+                  border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .picks button[aria-checked="true"] { color: var(--ink); background: var(--bone); border-color: var(--bone); }
+  .go { font: 600 15px var(--sans); color: var(--ink); background: var(--amber); border: 0; border-radius: 6px; padding: 10px 18px; cursor: pointer; }
+  .go:disabled { opacity: .5; cursor: default; }
+  .skip { font: 13px var(--sans); color: var(--bone-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .recorded { flex-basis: 100%; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+  .placeholder { color: var(--bone-3); font-size: 15px; padding: 10px 0; }
+  .arg { opacity: 1; }
+  .arg.enter { animation: argIn .35s ease-out; }
+  @keyframes argIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .vtag { display: inline-block; margin-left: 8px; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--bone-3); border: 1px solid var(--rule); border-radius: 3px; padding: 0 5px; }
+  .judge-row { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font: 13px var(--mono); color: var(--bone-2); }
+  .judge-row b { color: var(--bone); font-size: 16px; }
+  .stamp { display: inline-block; margin: 22px 0 0; padding: 10px 16px; border: 2px solid var(--amber); border-radius: 4px; color: var(--amber);
+           font: 600 14px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); }
+  .stamp small { display: block; font: 400 11px var(--mono); letter-spacing: .02em; text-transform: none; color: var(--bone-2); margin-top: 3px; }
+  .stamp.in { animation: stampIn .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes stampIn { from { opacity: 0; transform: rotate(-3deg) scale(1.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+  .reveal-btn { display: block; margin-top: 22px; font: 600 15px var(--sans); color: var(--bone); background: transparent; border: 1px solid var(--bone-2); border-radius: 6px; padding: 10px 18px; cursor: pointer; }
+  .outcome { margin-top: 18px; max-width: 72ch; color: var(--bone-2); }
+  .outcome strong { color: var(--bone); }
+  .outcome .tag { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-right: 8px; }
+  .outcome .tag.fail { background: var(--amber); color: var(--ink); }
+  .outcome .tag.ok { background: var(--bone); color: var(--ink); }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) { .pick-sector { display: none; } }
   /* ---------- 3. trois chiffres ---------- */
   .bigs { margin-top: 36px; border-top: 1px solid var(--rule); }
   .big-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 48px; align-items: center; padding: 34px 0; border-bottom: 1px solid var(--rule); }
@@ -270,34 +300,44 @@
     </figure>
   </section>
 
-  <!-- ===== 2. DOSSIER ===== -->
+  <!-- ===== 2. DOSSIER : REPLAY DU DÉBAT ===== -->
   <section id="dossier">
     <div class="mono-label">Comment travaillent les agents</div>
-    <h2>Chaque argument renvoie à une phrase du dossier</h2>
-    <p class="lede">Un vrai dossier de l'échantillon de test, tel que les agents l'ont lu (texte original en
-    anglais, noms de pays masqués). Un avocat <em>Pour</em> et un avocat <em>Contre</em> argumentent critère par
-    critère en citant les phrases par leur numéro ; un Juge note. Survolez ou touchez un argument : le trait
-    d'ambre mène à la phrase qu'il cite.</p>
+    <h2>Rejouez le débat des agents sur un vrai dossier</h2>
+    <p class="lede">Un avocat <em>Pour</em> et un avocat <em>Contre</em> argumentent critère par critère en citant les
+    phrases du dossier par leur numéro&nbsp;; un Juge note&nbsp;; Python vérifie chaque citation. Les <span id="replay-mix"></span>
+    du test ont été choisis par une règle fixée avant de regarder leur issue&nbsp;: aucun nom de pays, de grande
+    ville ni sigle de pays dans ce qui est affiché. C'est rare&nbsp;: un seul échec du test passe ce filtre (voir les
+    limites). Texte original en anglais.</p>
+
+    <div class="replay-bar">
+      <div class="picks" id="picks" role="radiogroup" aria-label="Choisir un dossier"></div>
+      <button type="button" class="go" id="go">Lancer le débat</button>
+      <button type="button" class="skip" id="skip">tout afficher</button>
+      <div class="recorded">Relecture d'un débat enregistré, pas un appel en direct.</div>
+    </div>
 
     <div class="dossier-grid" id="dossier-grid">
       <div class="doc-col">
-        <div class="doc-head"><span class="mono-label">Dossier d'évaluation · extrait</span><span class="mono-label" id="doc-meta"></span></div>
+        <div class="doc-head"><span class="mono-label">Dossier d'évaluation · phrases citées</span><span class="mono-label" id="doc-meta"></span></div>
         <div class="doc" id="doc"></div>
       </div>
       <div class="args-col">
-        <div class="args-head"><span class="mono-label">Le débat des agents</span><span class="mono-label">note du Juge</span></div>
+        <div class="args-head"><span class="mono-label">Le débat des agents</span><span class="mono-label" id="arg-count"></span></div>
         <div id="args"></div>
+        <div class="judge-row" id="judge" hidden></div>
+        <div class="stamp" id="stamp" hidden></div>
+        <button type="button" class="reveal-btn" id="reveal-btn" hidden>Révéler l'issue réelle</button>
+        <p class="outcome" id="outcome" aria-live="polite" hidden></p>
       </div>
       <svg id="links" aria-hidden="true"></svg>
     </div>
 
     <div class="verify">
-      <div><div class="big">{{com_quotes_pct}}</div><p>des citations des juges retrouvées mot pour mot dans le dossier par Python ({{com_quotes}})</p></div>
+      <div><div class="big">{{com_quotes_pct}}</div><p>des citations des juges retrouvées mot pour mot dans le dossier par Python, sur tous les projets ({{com_quotes}})</p></div>
       <div><div class="big">{{d_full_cit}}</div><p>pour les agents extracteurs, qui relèvent 19 facteurs de risque factuels</p></div>
       <div><div class="big">{{rec_recognized}}</div><p>projets reconnus de mémoire par le modèle de langage (test de reconnaissance)</p></div>
     </div>
-
-    <p class="reveal" id="reveal"></p>
   </section>
 
   <!-- ===== 3. TROIS CHIFFRES ===== -->
@@ -426,7 +466,8 @@
       <li><strong>Le coffre-fort est incomplet.</strong> Téléchargements refusés&nbsp;: modèle texte mesuré sur
       {{vault_text_n}} projets seulement, agents non évalués.</li>
       <li><strong>Le masquage n'est pas parfait.</strong> Les noms de pays sont retirés, pas tous les sigles ni les
-      villes. Le test de reconnaissance reste négatif ({{rec_recognized}} projets reconnus).</li>
+      villes&nbsp;: parmi les échecs du test, un seul a des phrases citées sans aucun indice de lieu. Le test de
+      reconnaissance reste négatif ({{rec_recognized}} projets reconnus).</li>
       <li><strong>Un seul passage du comité.</strong> Un modèle de 7B paramètres quantifié (quota gratuit)&nbsp;:
       ni mesure de stabilité, ni ablations, ni comparaison à un prompt unique.</li>
       <li><strong>Le débat est parfois creux.</strong> Dans {{ident_cit_pct}} des cas ({{ident_cit_n}} sur
@@ -620,91 +661,147 @@ const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécabl
   });
 })();
 
-/* ================= 2. Dossier : arguments reliés aux phrases citées ================= */
+/* ===== 2. Replay : relecture pas à pas d'un débat enregistré (aucun appel au LLM) ===== */
 (() => {
-  const ex = DATA.excerpt, docEl = document.getElementById("doc"), argsEl = document.getElementById("args");
-  const grid = document.getElementById("dossier-grid"), svg = document.getElementById("links");
-  const SECTOR_FR = { "Water": "eau" };
-  document.getElementById("doc-meta").textContent =
-    `secteur ${SECTOR_FR[ex.sector] || ex.sector} · approuvé en ${ex.approval_fy}`;
+  const R = DATA.replay, NS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const docEl = $("doc"), argsEl = $("args"), grid = $("dossier-grid"), svg = $("links");
   const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const text = Object.fromEntries(ex.sentences.map(s => [s.id, s.text]));
-  let prev = null, html = "";
-  for (const s of ex.sentences) {
-    if (prev !== null && s.id !== prev + 1) html += `<div class="gap">[…]</div>`;
-    html += `<div class="sent" data-id="${s.id}"><span class="sid">S${s.id}</span>${esc(s.text)}</div>`;
-    prev = s.id;
-  }
-  docEl.innerHTML = html;
-  const crits = [...new Set(ex.arguments.map(a => a.criterion))];
-  argsEl.innerHTML = crits.map(c => {
-    const as = ex.arguments.filter(a => a.criterion === c);
-    return `<div class="crit"><div class="crit-title"><h3>${esc(as[0].label)}</h3>` +
-      `<span class="score">Juge <b>${ex.scores[c]}</b> / 10</span></div>` +
-      as.map(a => `<button type="button" class="arg" data-c="${c}" data-s="${a.stance}" data-ids="${a.ids.join(",")}">` +
-        `<span class="stance">${a.stance === "pro" ? "Pour" : "Contre"} · cite ${a.ids.map(i => "S" + i).join(", ")}</span>` +
-        `<span class="claim">${esc(a.claim)}</span>` +
-        `<span class="inline-q">${a.ids.map(i => `<span><b class="sid">S${i}</b>${esc(text[i])}</span>`).join("")}</span></button>`).join("") +
-      `</div>`;
-  }).join("");
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const nFail = R.filter(p => p.failure).length;
+  $("replay-mix").textContent = `${R.length} dossiers (${R.length - nFail} réussis, ${nFail} en échec)`;
+  const CRIT = {};
+  let cur = 0, token = 0, shown = [];
 
-  const args = [...argsEl.querySelectorAll(".arg")], sents = [...docEl.querySelectorAll(".sent")];
-  const NS = "http://www.w3.org/2000/svg";
-  let paths = [];
-  function drawLinks() {
-    svg.replaceChildren(); paths = [];
+  $("picks").innerHTML = R.map((p, i) =>
+    `<button type="button" role="radio" aria-checked="${i === 0}" data-i="${i}">Dossier ${i + 1}<span class="pick-sector"> · ${esc(p.sector)}</span></button>`).join("");
+
+  function linksFor(b, animate) {
     if (getComputedStyle(svg).display === "none") return;
-    const g = grid.getBoundingClientRect();
-    for (const b of args) {
-      const r = b.getBoundingClientRect(), x1 = r.left - g.left - 6, y1 = r.top - g.top + 16;
-      for (const id of b.dataset.ids.split(",")) {
-        const sEl = docEl.querySelector(`.sent[data-id="${id}"]`), q = sEl.getBoundingClientRect();
-        const x0 = q.right - g.left + 6, y0 = q.top - g.top + Math.min(q.height / 2, 14);
-        const p = document.createElementNS(NS, "path"), mx = (x0 + x1) / 2;
-        p.setAttribute("d", `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`);
-        p.setAttribute("class", b.dataset.s === "contra" ? "contra" : "pro");
-        p.dataset.arg = args.indexOf(b); p.dataset.id = id;
-        svg.appendChild(p); paths.push(p);
+    const g = grid.getBoundingClientRect(), r = b.getBoundingClientRect();
+    const x1 = r.left - g.left - 6, y1 = r.top - g.top + 16;
+    for (const id of b.dataset.ids.split(",")) {
+      const q = docEl.querySelector(`.sent[data-id="${id}"]`).getBoundingClientRect();
+      const x0 = q.right - g.left + 6, y0 = q.top - g.top + Math.min(q.height / 2, 14), mx = (x0 + x1) / 2;
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`);
+      p.setAttribute("class", b.dataset.s === "contra" ? "contra" : "pro");
+      p.dataset.arg = b.dataset.k; svg.appendChild(p);
+      if (animate && !REDUCED) {
+        const L = p.getTotalLength();
+        p.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }], { duration: 600, easing: "ease-out" });
       }
     }
   }
-  function focus(i) {
-    const ids = i === null ? [] : args[i].dataset.ids.split(",");
-    args.forEach((b, k) => b.classList.toggle("on", k === i));
-    sents.forEach(s => s.classList.toggle("on", ids.includes(s.dataset.id)));
-    paths.forEach(p => p.classList.toggle("on", +p.dataset.arg === i));
+  function redrawLinks(animateLast) {
+    svg.replaceChildren();
+    const bs = [...argsEl.querySelectorAll(".arg")];
+    bs.forEach((b, i) => linksFor(b, animateLast && i === bs.length - 1));
+    focus(bs.length ? bs.length - 1 : null);
   }
-  args.forEach((b, i) => {
-    b.addEventListener("mouseenter", () => focus(i));
-    b.addEventListener("focus", () => focus(i));
-    b.addEventListener("click", () => focus(i));
-  });
-  sents.forEach(s => s.addEventListener("mouseenter", () => {
-    const i = args.findIndex(b => b.dataset.ids.split(",").includes(s.dataset.id)); if (i >= 0) focus(i);
-  }));
-  drawLinks(); focus(0);
-  // À l'arrivée dans la vue : les traits se dessinent un argument après l'autre (chaque argument → ses sources).
-  const io = new IntersectionObserver(es => {
-    if (!es[0].isIntersecting || REDUCED) return;
-    io.disconnect();
-    paths.forEach(p => {
-      const L = p.getTotalLength(), k = +p.dataset.arg;
-      p.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }],
-        { duration: 650, delay: 250 + k * 260, easing: "ease-out", fill: "backwards" });
-    });
-    args.forEach((_, k) => setTimeout(() => focus(k), 250 + k * 260));
-    setTimeout(() => focus(0), 250 + args.length * 260 + 500);
-  }, { threshold: 0.35 });
-  io.observe(grid);
-  let rw = 0;
-  window.addEventListener("resize", () => { if (grid.clientWidth !== rw) { rw = grid.clientWidth; drawLinks(); focus(0); } });
-  document.fonts && document.fonts.ready.then(() => { drawLinks(); focus(0); });
+  function focus(k) {
+    const bs = [...argsEl.querySelectorAll(".arg")];
+    const ids = k === null || !bs[k] ? [] : bs[k].dataset.ids.split(",");
+    bs.forEach((b, i) => b.classList.toggle("on", i === k));
+    docEl.querySelectorAll(".sent").forEach(s => s.classList.toggle("on", ids.includes(s.dataset.id)));
+    svg.querySelectorAll("path").forEach(p => p.classList.toggle("on", +p.dataset.arg === k));
+  }
 
-  const okWord = ex.failure ? "en échec" : "satisfaisant";
-  document.getElementById("reveal").innerHTML = fr(
-    `<strong>Et ce projet&nbsp;?</strong> Il a été jugé ${okWord} par l'IEG une fois terminé. ` +
-    `Mais une note bien justifiée n'est pas une bonne prévision&nbsp;: sur l'ensemble du test, les notes du Juge ` +
-    `ne repèrent pas les échecs (ci-dessous).`);
+  function select(i) {
+    token++; cur = i; const p = R[i];
+    document.querySelectorAll("#picks button").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.i === i)));
+    $("doc-meta").textContent = `${p.sector} · approuvé en ${p.approval_fy}`;
+    let html = "", prev = null;
+    for (const s of p.sentences) {
+      if (prev !== null && s.id !== prev + 1) html += `<div class="gap">[…]</div>`;
+      html += `<div class="sent" data-id="${s.id}"><span class="sid">S${s.id}</span>${esc(s.text)}</div>`;
+      prev = s.id;
+    }
+    docEl.innerHTML = html;
+    argsEl.innerHTML = `<p class="placeholder">${fr("Choisissez un dossier puis lancez le débat : les arguments apparaissent critère par critère, Pour puis Contre.")}</p>`;
+    for (const id of ["judge", "stamp", "reveal-btn", "outcome"]) $(id).hidden = true;
+    $("arg-count").textContent = ""; $("go").disabled = false; svg.replaceChildren();
+  }
+
+  function argNode(p, a, k) {
+    const crit = a.criterion, firstOfCrit = !argsEl.querySelector(`[data-crit="${crit}"]`);
+    if (firstOfCrit) argsEl.insertAdjacentHTML("beforeend", `<div class="crit" data-crit="${crit}"><div class="crit-title"><h3>${esc(a.label)}</h3></div></div>`);
+    const box = argsEl.querySelector(`[data-crit="${crit}"]`);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "arg enter"; b.dataset.ids = a.ids.join(","); b.dataset.s = a.stance; b.dataset.k = k;
+    const text = Object.fromEntries(p.sentences.map(s => [s.id, s.text]));
+    b.innerHTML = `<span class="stance">${a.stance === "pro" ? "Pour" : "Contre"} · cite ${a.ids.map(i => "S" + i).join(", ")}</span>` +
+      `<span class="claim"></span>` +
+      `<span class="inline-q">${a.ids.map(i => `<span><b class="sid">S${i}</b>${esc(text[i])}</span>`).join("")}</span>`;
+    b.addEventListener("mouseenter", () => focus(k)); b.addEventListener("focus", () => focus(k)); b.addEventListener("click", () => focus(k));
+    box.appendChild(b);
+    return b;
+  }
+  function vtag(b, a) { b.querySelector(".stance").insertAdjacentHTML("beforeend", `<span class="vtag">${a.valid ? "citation vérifiée" : "non vérifiée"}</span>`); }
+
+  function finish(p, animate) {
+    $("arg-count").textContent = `${p.arguments.length} arguments`;
+    const crits = Object.keys(p.scores);
+    $("judge").innerHTML = `<span>Notes du Juge&nbsp;:</span>` + crits.map(c => {
+      const a = p.arguments.find(x => x.criterion === c); return `<span>${esc(a ? a.label : c)} <b>${p.scores[c]}</b>/10</span>`; }).join("");
+    $("judge").hidden = false;
+    const st = $("stamp");
+    st.innerHTML = `${p.n_valid} / ${p.n_citations} citations vérifiées par Python<small>${fr("chaque phrase citée retrouvée mot pour mot dans le dossier")}</small>`;
+    st.hidden = false; st.classList.remove("in"); if (animate && !REDUCED) { void st.offsetWidth; st.classList.add("in"); }
+    $("reveal-btn").hidden = false; $("go").disabled = false; $("go").textContent = "Relancer le débat";
+  }
+
+  async function play() {
+    const my = ++token, p = R[cur];
+    argsEl.innerHTML = ""; svg.replaceChildren();
+    for (const id of ["judge", "stamp", "reveal-btn", "outcome"]) $(id).hidden = true;
+    $("go").disabled = true;
+    for (let k = 0; k < p.arguments.length; k++) {
+      const a = p.arguments[k], b = argNode(p, a, k), claim = b.querySelector(".claim");
+      $("arg-count").textContent = `argument ${k + 1} / ${p.arguments.length}`;
+      const words = a.claim.split(" ");
+      for (let w = 1; w <= words.length; w++) {
+        if (my !== token) return;
+        claim.textContent = words.slice(0, w).join(" ");
+        await wait(28);
+      }
+      redrawLinks(true);
+      await wait(450); if (my !== token) return;
+      vtag(b, a);
+      await wait(250);
+    }
+    if (my !== token) return;
+    await wait(300); finish(p, true);
+  }
+  function showAll() {
+    token++; const p = R[cur];
+    argsEl.innerHTML = ""; svg.replaceChildren();
+    p.arguments.forEach((a, k) => { const b = argNode(p, a, k); b.classList.remove("enter"); b.querySelector(".claim").textContent = a.claim; vtag(b, a); });
+    redrawLinks(false); finish(p, false);
+  }
+  function reveal() {
+    const p = R[cur], o = $("outcome");
+    const mean = Object.values(p.scores).reduce((x, y) => x + y, 0) / Object.values(p.scores).length;
+    o.innerHTML = fr(`<span class="tag ${p.failure ? "fail" : "ok"}">${p.failure ? "échec" : "réussite"}</span>` +
+      `<strong>Issue réelle&nbsp;: ${esc(p.outcome_fr)}</strong>, selon l'évaluation indépendante (IEG) faite après la fin du projet. ` +
+      `Le Juge lui avait donné en moyenne ${mean.toFixed(1).replace(".", ",")}/10. Un dossier ne prouve rien&nbsp;: ` +
+      `sur l'ensemble du test, les notes du Juge ne repèrent pas les échecs (AUC-PR <span class="num">{{c_m3_aucpr}}</span>, ` +
+      `hasard <span class="num">{{c_base}}</span> sur les mêmes {{c_n_test}} projets).`);
+    o.hidden = false; $("reveal-btn").hidden = true;
+  }
+
+  document.querySelectorAll("#picks button").forEach(b => b.addEventListener("click", () => select(+b.dataset.i)));
+  $("go").addEventListener("click", () => (REDUCED ? showAll() : play()));
+  $("skip").addEventListener("click", showAll);
+  $("reveal-btn").addEventListener("click", reveal);
+  let rw = 0;
+  window.addEventListener("resize", () => { if (grid.clientWidth !== rw) { rw = grid.clientWidth; if (argsEl.querySelector(".arg")) redrawLinks(false); } });
+
+  const q = new URLSearchParams(location.search);
+  select(Math.min(R.length - 1, Math.max(0, +(q.get("replay") || 1) - 1)));
+  if (q.get("fin")) showAll();
+  if (q.get("revele")) { showAll(); reveal(); }
+  if (q.get("jouer")) play();
 })();
 
 /* ===== 3. Trois chiffres : le chiffre reste fixe ; sur l'échelle, le point part du hasard et s'en écarte ===== */
