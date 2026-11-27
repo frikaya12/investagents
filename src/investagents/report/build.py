@@ -29,6 +29,11 @@ from investagents.report.metrics import ROOT, Metrics, load
 TEMPLATE = Path(__file__).with_name("rapport_template.md")
 RESUME_TEMPLATE = Path(__file__).with_name("resume_template.md")
 RESUME_OUT = ROOT / "docs" / "resume_prof.md"
+GUIDE_TEMPLATE = Path(__file__).with_name("guide_demo_template.md")
+GUIDE_OUT = ROOT / "docs" / "guide_demo.md"
+AIDE_TEMPLATE = Path(__file__).with_name("aide_memoire_template.md")
+AIDE_OUT = ROOT / "docs" / "aide_memoire.md"
+AIDE_HTML = ROOT / "docs" / "aide_memoire.html"
 BLOC_E_TEMPLATE = Path(__file__).with_name("blocE_template.md")
 BLOC_E_OUT = ROOT / "reports" / "blocE_pays.md"
 MD_OUT = ROOT / "reports" / "rapport_final.md"
@@ -197,6 +202,60 @@ def render_resume(m: Metrics) -> str:
     return header + fill(RESUME_TEMPLATE.read_text(encoding="utf-8"), m)
 
 
+def _generated(template: Path) -> str:
+    return (
+        "<!-- Fichier généré par `uv run python -m investagents.report.build` depuis "
+        f"src/investagents/report/{template.name} : ne pas modifier à la main. -->"
+    ) + NL
+
+
+NL = chr(10)
+
+
+def render_guide(m: Metrics) -> str:
+    """Guide de la démo orale (docs/guide_demo.md) : déroulé, phrases clés, questions du jury."""
+    return _generated(GUIDE_TEMPLATE) + fill(GUIDE_TEMPLATE.read_text(encoding="utf-8"), m)
+
+
+def render_aide(m: Metrics) -> str:
+    """Aide-mémoire d'une page (docs/aide_memoire.md) : les 5 chiffres à connaître."""
+    return _generated(AIDE_TEMPLATE) + fill(AIDE_TEMPLATE.read_text(encoding="utf-8"), m)
+
+
+AIDE_CSS = """
+@page { size: A4; margin: 14mm 16mm; }
+body { font: 10.5pt/1.42 system-ui, "Segoe UI", sans-serif; color: #111;
+       max-width: 180mm; margin: 0 auto; }
+h1 { font: 600 17pt Georgia, serif; margin: 0 0 6pt; }
+h2 { font: 600 12pt Georgia, serif; margin: 10pt 0 4pt; }
+p, li { margin: 3pt 0; }
+ul, ol { padding-left: 16pt; margin: 3pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0; }
+th, td { border-bottom: 1px solid #ccc; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+td:nth-child(2) { white-space: nowrap; }
+"""
+
+AIDE_PAGE = """<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>InvestAgents : aide-mémoire</title>
+<style>{css}</style>
+</head>
+<body>
+{body}</body>
+</html>
+"""
+
+
+def render_aide_html(m: Metrics) -> str:
+    """Version imprimable (A4, une page) de l'aide-mémoire."""
+    from markdown_it import MarkdownIt
+
+    body = MarkdownIt("commonmark", {"html": True}).enable("table").render(render_aide(m))
+    return AIDE_PAGE.format(css=AIDE_CSS, body=body)
+
+
 def render_bloc_e(m: Metrics) -> str:
     """Rapport du bloc E (part du pays), chiffres lus dans experiments/blocE/results.json."""
     header = ("<!-- Fichier généré par `uv run python -m investagents.report.build` depuis "
@@ -315,6 +374,9 @@ def main() -> None:
 
     site.OUT.write_text(site.render(m), encoding="utf-8")
     RESUME_OUT.write_text(render_resume(m), encoding="utf-8")
+    GUIDE_OUT.write_text(render_guide(m), encoding="utf-8")
+    AIDE_OUT.write_text(render_aide(m), encoding="utf-8")
+    AIDE_HTML.write_text(render_aide_html(m), encoding="utf-8")
     BLOC_E_OUT.write_text(render_bloc_e(m), encoding="utf-8")
     print(f"écrit : {MD_OUT.relative_to(ROOT)}, {HTML_OUT.relative_to(ROOT)}, {len(svgs)} figures")
     if not args.no_pdf:

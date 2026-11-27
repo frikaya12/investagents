@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>InvestAgents : aide-mémoire</title>
+<style>
+@page { size: A4; margin: 14mm 16mm; }
+body { font: 10.5pt/1.42 system-ui, "Segoe UI", sans-serif; color: #111;
+       max-width: 180mm; margin: 0 auto; }
+h1 { font: 600 17pt Georgia, serif; margin: 0 0 6pt; }
+h2 { font: 600 12pt Georgia, serif; margin: 10pt 0 4pt; }
+p, li { margin: 3pt 0; }
+ul, ol { padding-left: 16pt; margin: 3pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0; }
+th, td { border-bottom: 1px solid #ccc; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+td:nth-child(2) { white-space: nowrap; }
+</style>
+</head>
+<body>
+<!-- Fichier généré par `uv run python -m investagents.report.build` depuis src/investagents/report/aide_memoire_template.md : ne pas modifier à la main. -->
+<h1>InvestAgents · aide-mémoire (une page)</h1>
+<p><strong>La question.</strong> Un comité d'agents d'IA qui lit le dossier écrit <em>avant</em> le financement classe-t-il
+les projets de la Banque mondiale mieux qu'un modèle de machine learning ? Ses notes apportent-elles
+une information en plus ?</p>
+<p><strong>La réponse.</strong> Non pour la prédiction ; oui pour l'explication. <em>Le machine learning prédit
+faiblement ; les agents justifient chaque décision avec des sources vérifiées, mais n'ajoutent rien
+au texte complet pour prédire.</em></p>
+<h2>Les 5 chiffres à connaître par cœur</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chiffre</th>
+<th>Ce qu'il veut dire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>8 260</strong> projets</td>
+<td>vrais projets notés par l'IEG, avec un dossier daté avant l'approbation ; 26,8 % en échec</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>0,297</strong> contre 0,216</td>
+<td>AUC-PR du modèle texte au test, contre le hasard sur les mêmes projets : le ML prédit un peu</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>0,200</strong> contre 0,213</td>
+<td>AUC-PR des 5 notes du Juge, contre le hasard : les notes ne prédisent pas l'échec</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>99,8 %</strong></td>
+<td>citations des agents retrouvées mot pour mot par Python (0 / 50 projets reconnus de mémoire)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>0,567 → 0,509</strong></td>
+<td>AUC-ROC du modèle à variables chiffrées, du test au coffre-fort (0,5 = hasard) : le test était optimiste</td>
+</tr>
+</tbody>
+</table>
+<h2>La méthode en 4 lignes</h2>
+<ol>
+<li>Anti-fuite : documents datés avant l'approbation, noms masqués, jamais le rapport de fin de projet.</li>
+<li>Découpage temporel : entraînement ≤ 2007, validation 2008–2011, test 2012–2017, coffre-fort
+(évalués en 2025 ou après) ouvert une seule fois.</li>
+<li>Comité : avocat Pour, avocat Contre, critique, raffinement, Juge (5 critères) ; citations vérifiées
+en Python. Extracteurs : 19 facteurs de risque cités.</li>
+<li>Sélection : sac à dos exact sous budget (25 % par cohorte, plafond par pays) ; curseur α entre ML
+et comité, aucun α recommandé.</li>
+</ol>
+<h2>À dire si on me pousse</h2>
+<ul>
+<li><strong>Sélection</strong> : 85,3 % de projets réussis contre 77,2 % pour le hasard (même pool) ;
+instable selon le pool (80,5 % sans 16 projets).</li>
+<li><strong>Pays</strong> : retirer les noms de pays ne change presque rien (−0,003 [−0,011 ; 0,004]).</li>
+<li><strong>Agents + texte</strong> : notes −0,031 [−0,088 ; 0,029], facteurs +0,003 [−0,039 ; 0,043] : rien de mesurable.</li>
+</ul>
+<h2>À ne jamais dire</h2>
+<ul>
+<li>« Les agents prédisent mieux. »</li>
+<li>« p ≤ 0,001 » ou toute valeur p : je compare au hasard sur le même échantillon, avec un intervalle.</li>
+<li>Un chiffre de hasard sans dire de quel échantillon il vient.</li>
+</ul>
+</body>
+</html>

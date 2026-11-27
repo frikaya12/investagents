@@ -269,3 +269,35 @@ def test_external_links_respond():
         req = urllib.request.Request(u, method="GET", headers={"User-Agent": "investagents-tests"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             assert resp.status < 400, u
+
+
+def test_guide_and_aide_memoire_are_generated_and_honest():
+    """Guide de démo et aide-mémoire : à jour, clés connues, contenu demandé, pas de formule
+    interdite (sauf dans la liste « À ne jamais dire » de l'aide-mémoire)."""
+    from investagents.report import build
+
+    m = load()
+    for tpl, out, render in ((build.GUIDE_TEMPLATE, build.GUIDE_OUT, build.render_guide),
+                             (build.AIDE_TEMPLATE, build.AIDE_OUT, build.render_aide)):  # fmt: skip
+        assert build.template_keys(tpl.read_text(encoding="utf-8")) <= set(m.txt)
+        assert out.read_text(encoding="utf-8") == render(m), "relancer report.build"
+    assert build.AIDE_HTML.read_text(encoding="utf-8") == build.render_aide_html(m)
+
+    guide = build.GUIDE_OUT.read_text(encoding="utf-8")
+    for step in ("0–2 min", "2–5 min", "5–10 min", "10–13 min", "13–16 min", "16–18 min"):
+        assert step in guide
+    assert [int(n) for n in re.findall(r"^\*\*(\d+)\. ", guide, re.M)] == list(range(1, 13))
+    assert "uv run streamlit run src/investagents/app/streamlit_app.py" in guide
+    assert "pas un appel en direct" in guide
+    for path in ("docs/captures", "reports/rapport_final.pdf", "docs/index.html"):
+        assert path in guide and (ROOT / path).exists()
+    low = guide.lower()
+    assert "p ≤" not in low and "p = 0" not in low
+
+    aide = build.AIDE_OUT.read_text(encoding="utf-8")
+    before, _, never = aide.partition("## À ne jamais dire")
+    assert never, "section « À ne jamais dire » absente"
+    assert "p ≤" not in before and "prédisent mieux" not in before
+    assert len(re.findall(r"^\| [1-5] \|", before, re.M)) == 5  # les 5 chiffres
+    for low_text in (guide.lower(), before.lower()):
+        assert "prédisent mieux" not in low_text and "prédit mieux" not in low_text

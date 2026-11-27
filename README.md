@@ -45,6 +45,14 @@ La démo lit des résultats déjà calculés (`experiments/`) ; elle n'appelle a
 - Après le déploiement, renseigner l'adresse de la démo dans le gabarit
   `src/investagents/report/site_template.html` (constante `LINKS.demo`), puis régénérer la page.
 
+## Soutenance
+
+- `docs/guide_demo.md` : déroulé minuté de la démo (15 à 20 min), phrases clés, 12 questions
+  probables du jury avec réponses, plan B hors ligne.
+- `docs/aide_memoire.html` (à imprimer, une page) et `docs/aide_memoire.md` : les 5 chiffres à connaître.
+- Les deux sont générés par `report.build` depuis `src/investagents/report/*_template.md` (chiffres lus
+  via `metrics.py`, vérifiés par `tests/test_site.py`).
+
 ## Tout recalculer
 
 ```bash
