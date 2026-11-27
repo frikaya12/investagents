@@ -482,7 +482,7 @@ def _site(m: Metrics) -> None:
     m.put("site_fy_max", str(max(fys)), max(fys), SITE_CENSUS)
     m.raw["site_rows"] = rows
     # Trois chiffres géants : valeur seule + intervalle, pour la mise en page.
-    for key, src in (("m1t_aucpr", BB), ("c_m3_aucpr", BC)):
+    for key, src in (("m1t_aucpr", BB), ("c_m3_aucpr", BC), ("roc_m1", P2), ("roc_vault_m1", V)):
         d = m.raw[key]
         m.put(f"site_{key}_v", num(d["value"]), d["value"], src)
         m.put(f"site_{key}_ci", f"[{num(d['ci_low'])} ; {num(d['ci_high'])}]", d, src)

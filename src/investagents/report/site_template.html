@@ -147,6 +147,16 @@
     .drow .val b { display: inline; margin-right: 8px; }
   }
 
+  /* ---------- 5. coffre-fort ---------- */
+  .vault-big { display: flex; align-items: baseline; gap: .35em; flex-wrap: wrap; font: 500 clamp(40px, 10vw, 128px)/1 var(--mono); letter-spacing: -.04em; margin: 28px 0 8px; }
+  .vault-big .from { color: var(--bone-3); }
+  .vault-big .arrow { color: var(--amber); font-size: .6em; }
+  .vault-legend { display: flex; gap: 28px; flex-wrap: wrap; color: var(--bone-2); font-size: 14px; margin-bottom: 4px; }
+  #vault-svg { display: block; width: 100%; height: 150px; overflow: visible; margin: 6px 0 22px; }
+  .vault-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; color: var(--bone-2); font-size: 15px; }
+  .vault-cols strong { color: var(--bone); }
+  @media (max-width: 760px) { .vault-cols { grid-template-columns: 1fr; gap: 8px; } #vault-svg { height: 170px; } }
+
   @media (max-width: 760px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
@@ -295,6 +305,27 @@
     <div class="diffs" id="diffs"></div>
     <div class="daxis" aria-hidden="true"><div></div><div><svg id="daxis"></svg></div><div></div></div>
     <details class="tbl"><summary>Voir le tableau</summary><table id="diffs-table"><thead><tr><th>Comparaison</th><th>Question</th><th>Écart [IC 95 %]</th></tr></thead><tbody></tbody></table></details>
+  </section>
+
+  <!-- ===== 5. COFFRE-FORT ===== -->
+  <section id="coffre-fort">
+    <div class="mono-label">La leçon des données neuves</div>
+    <h2>Ouvert une seule fois, le coffre-fort fait retomber le modèle au hasard</h2>
+    <p class="lede">Dès le début, {{site_n_vault}} dossiers du recensement ({{vault_n}} projets notés en tout) évalués
+    par l'IEG en 2025 ou après ont été mis de côté&nbsp;: ni entraînement, ni réglage, ni lecture. À la fin, le
+    modèle à variables chiffrées (M1) y a été mesuré une fois.</p>
+    <div class="vault-big" aria-label="AUC-ROC de M1 : {{site_roc_m1_v}} au test, {{site_roc_vault_m1_v}} sur le coffre-fort">
+      <span class="from">{{site_roc_m1_v}}</span><span class="arrow">→</span><span>{{site_roc_vault_m1_v}}</span>
+    </div>
+    <div class="vault-legend"><span>AUC-ROC de M1 · test 2012–2017 {{site_roc_m1_ci}} → coffre-fort {{site_roc_vault_m1_ci}}</span></div>
+    <svg id="vault-svg" role="img" aria-label="Le point passe de {{site_roc_m1_v}} à {{site_roc_vault_m1_v}} ; l'intervalle du coffre-fort contient 0,5, la valeur du hasard"></svg>
+    <div class="vault-cols">
+      <p><strong>Ce que ça veut dire.</strong> Sur des projets jamais vus, l'intervalle contient 0,5&nbsp;: le
+      signal des variables chiffrées ne se transfère pas. Les chiffres du test 2012–2017 étaient optimistes.</p>
+      <p><strong>Ce qui n'a pas pu être fait.</strong> Le serveur de documents a refusé les téléchargements&nbsp;:
+      le modèle texte n'a été mesuré que sur {{vault_text_n}} projets ({{vault_text_fail_n}} échecs), sans
+      conclusion possible, et les agents n'y ont pas été évalués. Le protocole a été amendé avant lecture.</p>
+    </div>
   </section>
 
   <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
@@ -565,12 +596,11 @@ const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécabl
     const tr = el(svg, "text", { x: W - 8, y: 8, "text-anchor": "end" }); tr.textContent = fmt(b, i);
   }
   svgs.forEach((_, i) => drawScale(i));
-  if (!REDUCED) state.forEach(st => { st.k = 0; });
-  svgs.forEach((_, i) => drawScale(i));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting || REDUCED) return;
     io.unobserve(e.target);
     const i = +e.target.dataset.scale, t0 = performance.now();
+    state[i].k = 0;
     (function tick(now) {
       const k = Math.min(1, (now - t0) / 1100), e3 = 1 - Math.pow(1 - k, 3);
       state[i].k = e3; drawScale(i);
@@ -602,7 +632,7 @@ const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécabl
   });
   box.innerHTML = html;
   const svgs = [...box.querySelectorAll("svg")];
-  let k = REDUCED ? 1 : 0;
+  let k = 1;  // état final (exact) par défaut ; l'animation repart de 0 quand elle se lance
   function el(svg, tag, at) { const e = document.createElementNS(NS, tag); for (const n in at) e.setAttribute(n, at[n]); svg.appendChild(e); return e; }
   function draw() {
     for (const svg of svgs) {
@@ -624,10 +654,47 @@ const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécabl
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting || REDUCED) return;
     io.disconnect();
-    const t0 = performance.now();
+    const t0 = performance.now(); k = 0;
     (function tick(now) { const p = Math.min(1, (now - t0) / 900); k = 1 - Math.pow(1 - p, 3); draw(); if (p < 1) requestAnimationFrame(tick); })(t0);
   }, { threshold: 0.25 });
   io.observe(box);
+  window.addEventListener("resize", draw);
+})();
+
+/* ===== 5. Coffre-fort : le point glisse du test vers le coffre-fort, et son intervalle rejoint 0,5 ===== */
+(() => {
+  const svg = document.getElementById("vault-svg"), NS = "http://www.w3.org/2000/svg";
+  const A = css("--amber"), B = css("--bone"), B2 = css("--bone-2"), B3 = css("--bone-3"), RULE = css("--rule");
+  const T = DATA.vault.test, V = DATA.vault.vault, lo = 0.40, hi = 0.70;
+  const f = x => x.toFixed(3).replace(".", ",");
+  let k = 1;  // état final (exact) par défaut
+  function el(tag, at, txt) { const e = document.createElementNS(NS, tag); for (const n in at) e.setAttribute(n, at[n]); if (txt) e.textContent = txt; svg.appendChild(e); return e; }
+  function draw() {
+    const W = svg.clientWidth || 600, sx = v => 10 + (v - lo) / (hi - lo) * (W - 20), mono = css("--mono");
+    svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${W} 150`);
+    el("line", { x1: 10, x2: W - 10, y1: 120, y2: 120, stroke: RULE });
+    for (const t of [0.4, 0.5, 0.6, 0.7]) el("text", { x: sx(t), y: 140, "text-anchor": "middle", "font-size": 11, "font-family": mono, fill: B3 }, f(t).slice(0, 3));
+    el("line", { x1: sx(0.5), x2: sx(0.5), y1: 18, y2: 120, stroke: B2, "stroke-dasharray": "3 3" });
+    el("text", { x: sx(0.5) - 6, y: 14, "text-anchor": "end", "font-size": 11, "font-family": mono, fill: B2 }, "hasard 0,5");
+    // test (reste en fantôme)
+    el("line", { x1: sx(T.ci_low), x2: sx(T.ci_high), y1: 52, y2: 52, stroke: B3, "stroke-width": 2, "stroke-linecap": "round" });
+    el("circle", { cx: sx(T.value), cy: 52, r: 6, fill: B3 });
+    el("text", { x: sx(T.ci_high) + 8, y: 56, "font-size": 12, "font-family": mono, fill: B3 }, "test");
+    // coffre-fort : part de la position du test
+    const m = (a, b) => a + (b - a) * k;
+    const vy = 52 + (92 - 52) * Math.min(1, k * 1.6);
+    el("line", { x1: sx(m(T.ci_low, V.ci_low)), x2: sx(m(T.ci_high, V.ci_high)), y1: vy, y2: vy, stroke: A, "stroke-width": 2.5, "stroke-linecap": "round" });
+    el("circle", { cx: sx(m(T.value, V.value)), cy: vy, r: 7, fill: A, stroke: css("--ink"), "stroke-width": 2 });
+    el("text", { x: sx(m(T.ci_high, V.ci_high)) + 8, y: vy + 4, "font-size": 12, "font-family": mono, fill: B, opacity: k }, "coffre-fort");
+  }
+  draw();
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting || REDUCED) return;
+    io.disconnect();
+    const t0 = performance.now() + 300; k = 0;
+    (function tick(now) { const p = Math.max(0, Math.min(1, (now - t0) / 1400)); k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; draw(); if (p < 1) requestAnimationFrame(tick); })(performance.now());
+  }, { threshold: 0.6 });
+  io.observe(svg);
   window.addEventListener("resize", draw);
 })();
 </script>
