@@ -31,15 +31,19 @@ La démo lit des résultats déjà calculés (`experiments/`) ; elle n'appelle a
 
 ## Site vitrine et démo en ligne
 
-- **Vitrine** : `docs/index.html`, une page statique sans dépendance, publiée par GitHub Pages
-  (Settings → Pages → Deploy from a branch → `main`, dossier `/docs`).
+- **Vitrine** : `docs/index.html`, une page statique sans dépendance ni traqueur, publiée par GitHub
+  Pages (Settings → Pages → Deploy from a branch → `main`, dossier `/docs`). Elle est **générée** :
+  gabarit `src/investagents/report/site_template.html`, chiffres lus via `report/metrics.py`,
+  `uv run python -m investagents.report.site` (aussi lancé par `report.build`). Les comptes du nuage
+  de points viennent de `experiments/site/census.json` (`uv run python -m investagents.report.site_data`,
+  données locales nécessaires). `tests/test_site.py` vérifie chiffres, liens et poids.
 - **Démo** : Streamlit Community Cloud. New app → ce dépôt, branche `main`, fichier principal
   `src/investagents/app/streamlit_app.py`, Python 3.12. Les dépendances de la démo seule sont dans
   `src/investagents/app/requirements.txt` (pas de spaCy, d'embeddings ni de LLM).
   À vérifier au premier déploiement : que Streamlit Cloud prend bien ce fichier (dossier du point
   d'entrée) plutôt que `uv.lock` / `pyproject.toml` à la racine.
-- Après le déploiement, renseigner l'adresse de la démo dans `docs/index.html` (constante
-  `LINKS.demo`).
+- Après le déploiement, renseigner l'adresse de la démo dans le gabarit
+  `src/investagents/report/site_template.html` (constante `LINKS.demo`), puis régénérer la page.
 
 ## Tout recalculer
 
