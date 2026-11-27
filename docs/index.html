@@ -180,6 +180,13 @@
   #alpha-note { color: var(--bone-3); font-size: 13px; min-height: 2.6em; margin-top: 10px; }
   @media (max-width: 860px) { .sel { grid-template-columns: 1fr; gap: 20px; } }
 
+  /* ---------- 7. limites ---------- */
+  .limits { list-style: none; counter-reset: lim; padding: 0; margin: 30px 0 0; columns: 2; column-gap: 56px; }
+  .limits li { counter-increment: lim; break-inside: avoid; position: relative; padding: 0 0 22px 40px; color: var(--bone-2); font-size: 15px; }
+  .limits li::before { content: counter(lim, decimal-leading-zero); position: absolute; left: 0; top: 2px; font: 500 12px var(--mono); color: var(--amber); }
+  .limits strong { display: block; color: var(--bone); font-weight: 600; margin-bottom: 2px; }
+  @media (max-width: 760px) { .limits { columns: 1; } }
+
   @media (max-width: 760px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
@@ -388,6 +395,33 @@
     −13,0 points. La note du comité monte (+0,75 point de α = 1 à α = 0), mais c'est
     vrai par construction&nbsp;: le portefeuille suit mieux le jugement du comité, ce qui ne dit pas que les
     projets auront plus d'impact. Aucun α n'est recommandé&nbsp;: le choix revient au décideur.</p>
+  </section>
+
+  <!-- ===== 7. LIMITES ===== -->
+  <section id="limites">
+    <div class="mono-label">Ce qu'il faut savoir avant de citer ces chiffres</div>
+    <h2>Les limites, sans les cacher</h2>
+    <ol class="limits">
+      <li><strong>Le signal est faible.</strong> Meilleure AUC-ROC au test&nbsp;: 0,60. Les modèles classent un
+      peu mieux que le hasard en moyenne&nbsp;; ils ne prédisent pas l'issue d'un projet donné.</li>
+      <li><strong>Le test a été consulté une fois.</strong> En phase 2, le retrait de la variable « pays » a été décidé
+      après avoir vu le test. Les modèles ont ensuite été figés&nbsp;; le coffre-fort, lui, n'a jamais été regardé avant la fin.</li>
+      <li><strong>Le backtest est instable.</strong> Même modèle, même budget&nbsp;: 85,3 % sur un pool,
+      80,5 % sur le même pool privé de 16 projets. Seule la comparaison au hasard sur un même pool est fiable.</li>
+      <li><strong>Le coffre-fort est incomplet.</strong> Téléchargements refusés&nbsp;: modèle texte mesuré sur
+      78 projets seulement, agents non évalués.</li>
+      <li><strong>Le masquage n'est pas parfait.</strong> Les noms de pays sont retirés, pas tous les sigles ni les
+      villes. Le test de reconnaissance reste négatif (0 / 50 projets reconnus).</li>
+      <li><strong>Un seul passage du comité.</strong> Un modèle de 7B paramètres quantifié (quota gratuit)&nbsp;:
+      ni mesure de stabilité, ni ablations, ni comparaison à un prompt unique.</li>
+      <li><strong>Le débat est parfois creux.</strong> Dans 5 % des cas (158 sur
+      3 000), Pour et Contre citent les mêmes phrases. Une citation exacte prouve que la phrase
+      existe, pas que l'argument est pertinent.</li>
+      <li><strong>Le pays revient par le texte.</strong> Retirer les noms de pays ne retire ni les capitales, ni
+      les institutions, ni les monnaies&nbsp;: le modèle ne dépend pas des noms de pays, ce qui ne veut pas dire
+      qu'il ignore le pays.</li>
+    </ol>
+    <p class="lede">Toutes les limites, avec leurs chiffres, sont détaillées dans le <a href="rapport.html#s-12">rapport final</a>.</p>
   </section>
 
   <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>

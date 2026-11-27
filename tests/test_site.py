@@ -84,6 +84,7 @@ def test_template_keys_exist():
 # Chiffres autorisés en dur dans le texte visible : définitions du protocole, pas des résultats.
 ALLOWED_NUMBERS = {
     "10",  # sujet n°10
+    "2",  # « en phase 2 » (numéro de phase du projet)
     "5",  # 5 critères
     "19",  # 19 facteurs de risque (grille du bloc D)
     "2007", "2008", "2011", "2012", "2017", "2025",  # découpage temporel et coffre-fort
