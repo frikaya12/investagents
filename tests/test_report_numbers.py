@@ -5,7 +5,7 @@
    exactement le même contenu (personne ne les a modifiés à la main).
 3. Contrôle indépendant : on relit les JSON ici, sans passer par metrics.py, et on vérifie que les
    chiffres clés apparaissent tels quels dans le rapport md et html.
-4. La vitrine docs/index.html : ses chiffres (tableau DATA du graphique) égalent les JSON.
+4. La vitrine docs/index.html : voir tests/test_site.py.
 5. Les identifiants de commits cités comme preuves existent dans l'historique git.
 """
 
@@ -130,23 +130,6 @@ def test_metrics_raw_values_equal_json():
     assert m.raw["m1t_aucpr"] == bb["models"]["m1_text"]["auc_pr"]
     assert m.raw["m6_minus_text"] == d6["diffs"]["m6 - texte"]["auc_pr"]
     assert m.raw["m5_weights"] == d6["weights"]["m5"]
-
-
-def test_showcase_index_numbers_match_json():
-    """docs/index.html : chaque ligne du tableau DATA (AUC-PR, IC, taux de base) égale les JSON."""
-    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    block = re.search(r"const DATA = \[(.*?)\];", html, re.S).group(1)
-    num = r"\s*([\d.]+)"
-    rows = re.findall(rf"v:{num},\s*lo:{num},\s*hi:{num},\s*base:{num}", block)
-    assert rows, "tableau DATA introuvable dans docs/index.html"
-    m = load()
-    from investagents.report.metrics import chart_auc
-
-    expected = {(round(r["value"], 3), round(r["lo"], 3), round(r["hi"], 3), round(r["base"], 3))
-                for r in chart_auc(m)}  # fmt: skip
-    for row in rows:
-        got = tuple(round(float(x), 3) for x in row)
-        assert got in expected, f"ligne de la vitrine sans équivalent dans les JSON : {got}"
 
 
 def test_commit_ids_cited_as_proofs_exist():

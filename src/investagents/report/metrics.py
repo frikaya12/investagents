@@ -454,7 +454,60 @@ def load() -> Metrics:  # noqa: PLR0915 (une longue liste de lectures, volontair
     # écart entre les deux backtests de M1-texte (instabilité)
     m.put("bt_pool_gap", integer(by_budget[0.25]["n_pool"] - bt["hasard"]["n_pool"]),
           by_budget[0.25]["n_pool"] - bt["hasard"]["n_pool"], BB + " ; " + D6)  # fmt: skip
+
+    _site(m)
     return m
+
+
+SITE_CENSUS = "experiments/site/census.json"
+SPLITS_FR = {"train": "entraînement", "valid": "validation", "test": "test",
+             "vault": "coffre-fort", "excluded": "hors découpage"}  # fmt: skip
+
+
+def _site(m: Metrics) -> None:
+    """Vitrine : comptes du recensement (nuage de points), lus dans experiments/site/census.json."""
+    if not (ROOT / SITE_CENSUS).exists():
+        return
+    c = _json(SITE_CENSUS)
+    rows = c["rows"]
+    n = sum(r["n"] for r in rows)
+    if n != m.raw["n_exploitable"] or c["n"] != n:
+        raise ValueError(f"nuage : {n} points, recensement : {m.raw['n_exploitable']}")
+    m.put("site_n", integer(n), n, SITE_CENSUS)
+    for s in SPLITS_FR:
+        k = sum(r["n"] for r in rows if r["split"] == s)
+        m.put(f"site_n_{s}", integer(k), k, SITE_CENSUS)
+    fys = [r["approval_fy"] for r in rows]
+    m.put("site_fy_min", str(min(fys)), min(fys), SITE_CENSUS)
+    m.put("site_fy_max", str(max(fys)), max(fys), SITE_CENSUS)
+    m.raw["site_rows"] = rows
+
+
+def chart_frontier_portfolios(m: Metrics) -> dict:
+    """Frontière α au test : pool de projets, projets choisis pour chaque α et issue réelle.
+
+    Même pool que selection/frontier.py (load_pool). Les clés (C0002...) sont les identifiants
+    anonymes du comité. Aucun nom de projet n'est renvoyé.
+    """
+    from investagents.selection.frontier import PRED, SCORES, load_pool
+
+    pool = load_pool("test", ROOT / SCORES, ROOT / PRED).sort_values(["approval_fy", "key"])
+    f = _json(FT)
+    if len(pool) != f["n_pool"]:
+        raise ValueError(f"frontière : pool {len(pool)} contre {f['n_pool']} dans {FT}")
+    fail = dict(zip(pool["key"], pool["y_fail"].astype(int), strict=True))
+    if not {k for row in f["frontier"] for k in row["keys"]} <= set(fail):
+        raise ValueError("frontière : projet choisi absent du pool")
+    return {
+        "pool": [[k, fail[k], int(fy)] for k, fy in zip(pool["key"], pool["approval_fy"],
+                                                  strict=True)],
+        "alphas": [{"alpha": r["alpha"], "keys": r["keys"],
+                    "success": r["count_share_satisfactory"], "ci": r["count_share_ci"],
+                    "impact": r["mean_impact_sustainability"]}
+                   for r in f["frontier"]],
+        "random": {"success": f["random"]["mean"]["count_share_satisfactory"],
+                   "impact": f["random"]["mean"]["mean_impact_sustainability"]},
+    }  # fmt: skip
 
 
 # ---------- données des graphiques (toutes tirées de load()) ----------

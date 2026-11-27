@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestAgents : des agents d'IA savent-ils choisir les projets à financer ?</title>
+<meta name="description" content="{{site_n}} projets réels de la Banque mondiale, un comité d'agents d'IA, des modèles de machine learning : ce que les agents apportent vraiment, chiffres vérifiés.">
+<meta name="color-scheme" content="dark">
+<!-- Fichier généré par `uv run python -m investagents.report.site` depuis
+     src/investagents/report/site_template.html : ne pas modifier à la main. -->
+<style>
+  :root {
+    --ink: #0e0f12;
+    --ink-2: #15171b;
+    --rule: #2a2c31;
+    --bone: #ece6da;
+    --bone-2: #bdb6a8;
+    --bone-3: #8f897d;
+    --amber: #f2a33a;
+    --amber-dim: rgba(242, 163, 58, .16);
+    --ok-dot: #5f636b;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Cascadia Mono", "SF Mono", ui-monospace, Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 17px/1.6 var(--sans); }
+  a { color: var(--amber); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .mono-label { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bone-3); }
+  section { padding: 96px 0 0; }
+  h2 { font: 400 clamp(30px, 4.4vw, 48px)/1.12 var(--serif); margin: 10px 0 18px; letter-spacing: -.01em; max-width: 20ch; }
+  p { margin: 0 0 14px; }
+  .lede { color: var(--bone-2); max-width: 62ch; }
+
+  /* ---------- barre du haut ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .brand { font: 600 18px var(--serif); letter-spacing: .01em; color: var(--bone); text-decoration: none; }
+  .nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
+  .nav a { color: var(--bone-2); text-decoration: none; }
+  .nav a:hover { color: var(--bone); }
+  .nav .soon { color: var(--bone-3); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 0; }
+  .hero h1 { font: 400 clamp(38px, 6.6vw, 82px)/1.03 var(--serif); letter-spacing: -.02em; margin: 14px 0 40px; max-width: 17ch; }
+  .hero h1 em { font-style: italic; color: var(--amber); }
+  .qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  .qa > div { padding: 18px 24px 4px 0; }
+  .qa > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .qa p { color: var(--bone-2); font-size: 16px; margin: 8px 0 0; }
+  .qa strong { color: var(--bone); font-weight: 600; }
+
+  /* ---------- nuage ---------- */
+  .cloud { margin-top: 56px; }
+  .cloud-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cloud-caption { color: var(--bone-2); font-size: 15px; max-width: 60ch; margin: 0; }
+  .key { display: inline-flex; align-items: baseline; gap: 6px; }
+  .key i { flex: none; transform: translateY(-1px); }
+  .key i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps button { font: 500 12px var(--mono); letter-spacing: .04em; color: var(--bone-2); background: transparent;
+                  border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .steps button[aria-pressed="true"] { color: var(--ink); background: var(--bone); border-color: var(--bone); }
+  .canvas-box { position: relative; }
+  #cloud { display: block; width: 100%; touch-action: pan-y; }
+  .cloud-note { color: var(--bone-3); font-size: 14px; margin: 12px 0 0; min-height: 3em; max-width: 70ch; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px;
+         padding: 8px 10px; font-size: 13px; line-height: 1.45; color: var(--bone); opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 5; }
+  .tip .num { color: var(--amber); }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 18px; }
+    section { padding-top: 72px; }
+    .nav { gap: 14px; }
+    .nav .hide-sm { display: none; }
+    .hero { padding-top: 40px; }
+    .hero h1 { margin-bottom: 28px; }
+    .qa { grid-template-columns: 1fr; }
+    .qa > div, .qa > div + div { padding: 14px 0 6px; border-left: 0; }
+    .qa > div + div { border-top: 1px solid var(--rule); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">InvestAgents</a>
+    <nav class="nav" aria-label="Liens">
+      <a href="rapport.html">Rapport</a>
+      <a id="demo-link" href="#">Démo</a>
+      <a class="hide-sm" id="repo-link" href="#">Code</a>
+    </nav>
+  </header>
+
+  <!-- ===== 1. HERO ===== -->
+  <section class="hero" id="question">
+    <div class="mono-label">Projet de machine learning · sujet n°10</div>
+    <h1>Des agents d'IA savent-ils <em>choisir</em> les projets à financer&nbsp;?</h1>
+    <div class="qa">
+      <div>
+        <div class="mono-label">La question</div>
+        <p>Un comité d'agents d'IA lit le dossier écrit <strong>avant</strong> le financement, débat, note le
+        projet. Classe-t-il les projets mieux qu'un modèle de machine learning&nbsp;?</p>
+      </div>
+      <div>
+        <div class="mono-label">La réponse</div>
+        <p><strong>Non.</strong> Ses notes ne disent pas quels projets échoueront. Mais chaque note
+        s'appuie sur des phrases du dossier, retrouvées mot pour mot.</p>
+      </div>
+      <div>
+        <div class="mono-label">Pourquoi c'est solide</div>
+        <p><strong><span class="num">{{site_n}}</span> vrais projets</strong> de la Banque mondiale, seuls
+        des documents datés avant l'approbation, un test sur des années jamais vues et un coffre-fort
+        ouvert une seule fois.</p>
+      </div>
+    </div>
+
+    <figure class="cloud" style="margin-left:0;margin-right:0">
+      <div class="cloud-head">
+        <p class="cloud-caption">Chaque point est un projet, placé selon son année d'approbation.
+          <span class="key"><i style="background:var(--amber)"></i>jugé en échec par l'évaluation indépendante (IEG), une fois terminé</span>
+          <span class="key"><i style="background:var(--ok-dot)"></i>jugé satisfaisant</span></p>
+        <div class="steps" role="group" aria-label="Étapes du nuage">
+          <button type="button" data-step="0" aria-pressed="true">Les projets</button>
+          <button type="button" data-step="1" aria-pressed="false">Le découpage</button>
+          <button type="button" data-step="2" aria-pressed="false">Le coffre-fort</button>
+        </div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="cloud" role="img" aria-label="Nuage de {{site_n}} points, un par projet, de {{site_fy_min}} à {{site_fy_max}} ; {{fail_census}} jugés en échec"></canvas>
+        <div class="tip" id="cloud-tip"></div>
+      </div>
+      <figcaption class="cloud-note" id="cloud-note" aria-live="polite"></figcaption>
+    </figure>
+  </section>
+
+  <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
+</div>
+
+<script>
+const DATA = /*@@DATA@@*/null;
+const LINKS = {
+  repo: "https://github.com/frikaya12/investagents",
+  demo: "",  // adresse de la démo Streamlit, à renseigner
+};
+document.getElementById("repo-link").href = LINKS.repo;
+(() => {
+  const d = document.getElementById("demo-link");
+  if (LINKS.demo) { d.href = LINKS.demo; }
+  else { d.textContent = "Démo : bientôt en ligne"; d.removeAttribute("href"); d.classList.add("soon"); }
+})();
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const frNum = n => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f");
+const frPct = x => (x * 100).toFixed(0) + "\u202f%";
+
+/* ================= 1. Nuage : un point par projet ================= */
+(() => {
+  const rows = DATA.census;
+  const fy0 = Math.min(...rows.map(r => r.approval_fy)), fy1 = Math.max(...rows.map(r => r.approval_fy));
+  const years = [];
+  for (let y = fy0; y <= fy1; y++) years.push(y);
+  // Par année : échecs en bas (ambre), puis réussites. Dans chaque issue : entraînement, validation,
+  // test, hors découpage, puis coffre-fort (pour que le coffre-fort forme un bloc lisible).
+  const ORDER = ["train", "valid", "test", "excluded", "vault"];
+  const byYear = new Map(years.map(y => [y, []]));
+  for (const fail of [1, 0]) for (const s of ORDER) for (const r of rows)
+    if (r.failure === fail && r.split === s) for (let i = 0; i < r.n; i++) byYear.get(r.approval_fy).push({ fail, split: s });
+  const maxN = Math.max(...years.map(y => byYear.get(y).length));
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  const splitN = s => rows.filter(r => r.split === s).reduce((a, r) => a + r.n, 0);
+
+  const cv = document.getElementById("cloud"), ctx = cv.getContext("2d");
+  const tip = document.getElementById("cloud-tip"), note = document.getElementById("cloud-note");
+  const AMBER = css("--amber"), OK = css("--ok-dot"), RULE = css("--rule"), B2 = css("--bone-2"), B3 = css("--bone-3");
+  let L = null, step = 0, t0 = null, raf = null;
+
+  const NOTES = [
+    `${frNum(total)} projets notés par l'IEG, approuvés de ${fy0} à ${fy1}, chacun avec un dossier d'évaluation daté avant son approbation. ` +
+      `La bande ambre en bas de chaque colonne est la part d'échecs de l'année.`,
+    `On apprend sur le passé et on teste sur l'avenir : entraînement jusqu'en 2007 (${frNum(splitN("train"))} dossiers), ` +
+      `validation 2008–2011 (${frNum(splitN("valid"))}), test 2012–2017 (${frNum(splitN("test"))}). Aucun réglage n'a vu le test.`,
+    `Le coffre-fort : ${frNum(splitN("vault"))} projets évalués par l'IEG en 2025 ou après, mis de côté dès le début ` +
+      `et ouverts une seule fois, à la fin. C'est là qu'on voit si un modèle tient sur des données neuves.`,
+  ];
+
+  function layout() {
+    const W = cv.parentElement.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const padT = 44, padB = 26, colW = W / years.length;
+    const target = Math.max(300, Math.min(440, W * 0.4));
+    let best = null;
+    for (let k = 1; k <= 6; k++) {
+      const p = colW / k, H = Math.ceil(maxN / k) * p;
+      if (p < 1.6) break;
+      if (!best || Math.abs(H - target) < Math.abs(best.H - target)) best = { k, p, H };
+    }
+    const H = Math.ceil(best.H) + padT + padB;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pts = [];
+    years.forEach((y, yi) => byYear.get(y).forEach((d, i) => {
+      const cx = yi * colW + ((i % best.k) + 0.5) * best.p, cy = padT + best.H - (Math.floor(i / best.k) + 0.5) * best.p;
+      pts.push({ ...d, x: cx, y: cy, y0: -10 - Math.random() * 200, delay: yi * 9 + Math.random() * 260 });
+    }));
+    L = { W, H, padT, padB, colW, r: Math.max(0.7, best.p * 0.36), pts, base: padT + best.H };
+  }
+
+  const xOf = y => (y - fy0) * L.colW;
+  function alphaOf(d) {
+    if (step === 0) return 1;
+    if (step === 1) return d.split === "excluded" || d.split === "vault" ? 0.18 : 1;
+    return d.split === "vault" ? 1 : 0.14;
+  }
+
+  function draw(now) {
+    if (t0 === null) t0 = now;
+    const el = REDUCED ? 1e9 : now - t0;
+    ctx.clearRect(0, 0, L.W, L.H);
+    let moving = false;
+    for (const fail of [0, 1]) {
+      ctx.fillStyle = fail ? AMBER : OK;
+      for (const d of L.pts) {
+        if (d.fail !== fail) continue;
+        const k = Math.min(1, Math.max(0, (el - d.delay) / 700));
+        if (k < 1) moving = true;
+        const e = 1 - Math.pow(1 - k, 3);
+        ctx.globalAlpha = alphaOf(d) * (k === 0 ? 0 : 1);
+        ctx.beginPath(); ctx.arc(d.x, d.y0 + (d.y - d.y0) * e, L.r, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // axe : années repères
+    ctx.font = `12px ${css("--mono")}`; ctx.fillStyle = B3; ctx.textAlign = "center";
+    const every = L.W < 560 ? 20 : 10;
+    for (const y of years) if (y % every === 0) ctx.fillText(y, xOf(y) + L.colW / 2, L.base + 18);
+    if (step === 1) {
+      // Bandes du découpage : fond léger + étiquettes décalées en hauteur (bandes étroites).
+      const bands = [["entraînement ≤ 2007", fy0, 2007, 14], ["validation 2008–2011", 2008, 2011, 14], ["test 2012–2017", 2012, 2017, 30]];
+      const short = L.W < 640;
+      for (const [name, a, b, ty] of bands) {
+        const x = xOf(a), w = xOf(b + 1) - x;
+        if (a !== fy0) { ctx.fillStyle = "rgba(236,230,218,.05)"; ctx.fillRect(x, ty + 6, w, L.base - ty - 6); }
+        ctx.strokeStyle = B3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + w - 0.5, ty + 6); ctx.lineTo(x + w - 0.5, L.base); ctx.stroke();
+        ctx.fillStyle = B2;
+        const lab = short ? name.split(" ")[0] : name;
+        ctx.textAlign = a === fy0 ? "left" : "center";
+        ctx.fillText(lab, a === fy0 ? 0 : Math.min(x + w / 2, L.W - ctx.measureText(lab).width / 2), ty);
+      }
+    }
+    if (step === 2) {
+      ctx.textAlign = "right"; ctx.fillStyle = css("--bone");
+      ctx.fillText("coffre-fort ↓", L.W - 2, 14);
+    }
+    raf = moving ? requestAnimationFrame(draw) : null;
+  }
+  function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
+
+  function setStep(s) {
+    step = s; note.textContent = NOTES[s];
+    document.querySelectorAll(".steps button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step === s)));
+    redraw();
+  }
+  document.querySelectorAll(".steps button").forEach(b => b.addEventListener("click", () => setStep(+b.dataset.step)));
+
+  cv.addEventListener("pointermove", ev => {
+    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
+    const y = years[Math.min(years.length - 1, Math.max(0, Math.floor(x / L.colW)))];
+    const list = byYear.get(y), nf = list.filter(d => d.fail).length;
+    if (!list.length) { tip.style.opacity = 0; return; }
+    tip.innerHTML = `Approuvés en <span class="num">${y}</span> : <span class="num">${frNum(list.length)}</span> projets<br>` +
+      `dont <span class="num">${frNum(nf)}</span> en échec (<span class="num">${frPct(nf / list.length)}</span>)`;
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(0, x - tw / 2), r.width - tw) + "px";
+    tip.style.top = Math.max(0, ev.clientY - r.top - 64) + "px";
+  });
+  cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+
+  layout(); setStep(+(new URLSearchParams(location.search).get("etape") || 0));
+  let started = false;
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !started) { started = true; t0 = null; redraw(); } });
+  io.observe(cv);
+  let rw = 0;
+  window.addEventListener("resize", () => {
+    if (cv.parentElement.clientWidth === rw) return;
+    rw = cv.parentElement.clientWidth; layout(); t0 = -1e9; redraw();
+  });
+})();
+</script>
+</body>
+</html>

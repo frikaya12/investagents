@@ -279,29 +279,6 @@ learning pour évaluer et sélectionner des projets de la Banque mondiale.">
 """
 
 
-SHOWCASE = ROOT / "docs" / "index.html"
-DATA_RE = re.compile(r"const DATA = \[.*?\];", re.S)
-
-
-def showcase_data(m: Metrics) -> str:
-    """Tableau DATA du graphique de la vitrine, écrit depuis les JSON (comme le rapport)."""
-    from investagents.report.metrics import chart_auc
-
-    rows = [
-        f'  {{ m: "{r["short"]}", d: "{r["desc"]}", n: {r["n"]}, v: {r["value"]:.3f}, '
-        f'lo: {r["lo"]:.3f}, hi: {r["hi"]:.3f}, base: {r["base"]:.3f} }},'
-        for r in chart_auc(m)
-    ]
-    return "const DATA = [\n" + "\n".join(rows) + "\n];"
-
-
-def update_showcase(m: Metrics) -> str:
-    html = SHOWCASE.read_text(encoding="utf-8")
-    if not DATA_RE.search(html):
-        raise ValueError("bloc « const DATA = [...] » introuvable dans docs/index.html")
-    return DATA_RE.sub(lambda _: showcase_data(m), html, count=1)
-
-
 def find_edge() -> Path | None:
     for p in EDGE:
         if p.exists():
@@ -334,7 +311,9 @@ def main() -> None:
         (FIG_DIR / f"{name}.svg").write_text(svg, encoding="utf-8")
     MD_OUT.write_text(md, encoding="utf-8")
     HTML_OUT.write_text(render_html(m), encoding="utf-8")
-    SHOWCASE.write_text(update_showcase(m), encoding="utf-8")
+    from investagents.report import site  # vitrine docs/index.html, mêmes chiffres
+
+    site.OUT.write_text(site.render(m), encoding="utf-8")
     RESUME_OUT.write_text(render_resume(m), encoding="utf-8")
     BLOC_E_OUT.write_text(render_bloc_e(m), encoding="utf-8")
     print(f"écrit : {MD_OUT.relative_to(ROOT)}, {HTML_OUT.relative_to(ROOT)}, {len(svgs)} figures")

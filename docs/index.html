@@ -3,283 +3,298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InvestAgents — IA agentique pour la sélection de projets d'investissement</title>
-<meta name="description" content="Comité d'agents IA et modèles ML sur 8 260 dossiers ex ante de la Banque mondiale : ce que les agents apportent vraiment, chiffres à l'appui.">
+<title>InvestAgents : des agents d'IA savent-ils choisir les projets à financer ?</title>
+<meta name="description" content="8 260 projets réels de la Banque mondiale, un comité d'agents d'IA, des modèles de machine learning : ce que les agents apportent vraiment, chiffres vérifiés.">
+<meta name="color-scheme" content="dark">
+<!-- Fichier généré par `uv run python -m investagents.report.site` depuis
+     src/investagents/report/site_template.html : ne pas modifier à la main. -->
 <style>
   :root {
-    color-scheme: light;
-    --surface-0: #f4f3f0;
-    --surface-1: #fcfcfb;
-    --border: #e2e1dc;
-    --text-primary: #0b0b0b;
-    --text-secondary: #52514e;
-    --text-muted: #7a7974;
-    --series-1: #2a78d6;
-    --grid: #e7e6e1;
-    --ref: #7a7974;
-    --accent-soft: #e8f0fb;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --surface-0: #121211;
-      --surface-1: #1a1a19;
-      --border: #2e2e2c;
-      --text-primary: #f0efec;
-      --text-secondary: #c3c2b7;
-      --text-muted: #9a998f;
-      --series-1: #3987e5;
-      --grid: #2a2a28;
-      --ref: #9a998f;
-      --accent-soft: #1d2a3b;
-    }
+    --ink: #0e0f12;
+    --ink-2: #15171b;
+    --rule: #2a2c31;
+    --bone: #ece6da;
+    --bone-2: #bdb6a8;
+    --bone-3: #8f897d;
+    --amber: #f2a33a;
+    --amber-dim: rgba(242, 163, 58, .16);
+    --ok-dot: #5f636b;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Cascadia Mono", "SF Mono", ui-monospace, Consolas, Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--surface-0); color: var(--text-primary);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
-  h2 { font-size: 1.35rem; margin: 48px 0 12px; }
-  h3 { font-size: 1.05rem; margin: 20px 0 6px; }
-  p, li { color: var(--text-secondary); }
-  .kicker { color: var(--text-muted); font-size: .9rem; margin: 0 0 6px; }
-  .message { background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--series-1);
-             border-radius: 8px; padding: 16px 20px; font-size: 1.12rem; color: var(--text-primary); margin: 20px 0; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
-  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  .tile .v { font-size: 1.8rem; font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-  .tile .l { color: var(--text-secondary); font-size: .92rem; }
-  .tile .r { color: var(--text-muted); font-size: .82rem; margin-top: 4px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
-  .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
-  .step { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: .9rem; color: var(--text-primary); }
-  .arrow { color: var(--text-muted); }
-  table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
-  th { color: var(--text-primary); font-weight: 600; }
-  td.n { text-align: right; }
-  .verdict { font-weight: 600; color: var(--text-primary); }
-  #chart { width: 100%; position: relative; }
-  #chart svg { display: block; width: 100%; height: auto; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-         border-radius: 6px; padding: 8px 10px; font-size: .85rem; color: var(--text-primary);
-         box-shadow: 0 4px 14px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; max-width: 280px; }
-  .tip .t { color: var(--text-secondary); }
-  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .85rem; color: var(--text-secondary); margin: 6px 0 0; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  details { margin-top: 10px; }
-  summary { cursor: pointer; color: var(--text-secondary); }
-  a { color: var(--series-1); }
-  .links { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
-  .btn { display: inline-block; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--border);
-         background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 600; }
-  .btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
-  footer { margin-top: 56px; font-size: .85rem; color: var(--text-muted); }
-  footer p { color: var(--text-muted); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 17px/1.6 var(--sans); }
+  a { color: var(--amber); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .mono-label { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bone-3); }
+  section { padding: 96px 0 0; }
+  h2 { font: 400 clamp(30px, 4.4vw, 48px)/1.12 var(--serif); margin: 10px 0 18px; letter-spacing: -.01em; max-width: 20ch; }
+  p { margin: 0 0 14px; }
+  .lede { color: var(--bone-2); max-width: 62ch; }
+
+  /* ---------- barre du haut ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .brand { font: 600 18px var(--serif); letter-spacing: .01em; color: var(--bone); text-decoration: none; }
+  .nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
+  .nav a { color: var(--bone-2); text-decoration: none; }
+  .nav a:hover { color: var(--bone); }
+  .nav .soon { color: var(--bone-3); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 0; }
+  .hero h1 { font: 400 clamp(38px, 6.6vw, 82px)/1.03 var(--serif); letter-spacing: -.02em; margin: 14px 0 40px; max-width: 17ch; }
+  .hero h1 em { font-style: italic; color: var(--amber); }
+  .qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  .qa > div { padding: 18px 24px 4px 0; }
+  .qa > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .qa p { color: var(--bone-2); font-size: 16px; margin: 8px 0 0; }
+  .qa strong { color: var(--bone); font-weight: 600; }
+
+  /* ---------- nuage ---------- */
+  .cloud { margin-top: 56px; }
+  .cloud-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cloud-caption { color: var(--bone-2); font-size: 15px; max-width: 60ch; margin: 0; }
+  .key { display: inline-flex; align-items: baseline; gap: 6px; }
+  .key i { flex: none; transform: translateY(-1px); }
+  .key i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps button { font: 500 12px var(--mono); letter-spacing: .04em; color: var(--bone-2); background: transparent;
+                  border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .steps button[aria-pressed="true"] { color: var(--ink); background: var(--bone); border-color: var(--bone); }
+  .canvas-box { position: relative; }
+  #cloud { display: block; width: 100%; touch-action: pan-y; }
+  .cloud-note { color: var(--bone-3); font-size: 14px; margin: 12px 0 0; min-height: 3em; max-width: 70ch; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px;
+         padding: 8px 10px; font-size: 13px; line-height: 1.45; color: var(--bone); opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 5; }
+  .tip .num { color: var(--amber); }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 18px; }
+    section { padding-top: 72px; }
+    .nav { gap: 14px; }
+    .nav .hide-sm { display: none; }
+    .hero { padding-top: 40px; }
+    .hero h1 { margin-bottom: 28px; }
+    .qa { grid-template-columns: 1fr; }
+    .qa > div, .qa > div + div { padding: 14px 0 6px; border-left: 0; }
+    .qa > div + div { border-top: 1px solid var(--rule); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <p class="kicker">Projet d'école · Machine Learning · sujet n°10</p>
-  <h1>InvestAgents : IA agentique pour la décision d'investissement multicritère</h1>
-  <p>Un comité d'agents IA lit les dossiers d'évaluation <strong>ex ante</strong> de vrais projets
-  financés par la Banque mondiale, débat de chaque projet critère par critère, extrait des facteurs
-  de risque, puis un optimiseur choisit le portefeuille à financer sous budget. La vérité terrain
-  est la note de résultat de l'IEG (évaluation indépendante, a posteriori).</p>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">InvestAgents</a>
+    <nav class="nav" aria-label="Liens">
+      <a href="rapport.html">Rapport</a>
+      <a id="demo-link" href="#">Démo</a>
+      <a class="hide-sm" id="repo-link" href="#">Code</a>
+    </nav>
+  </header>
 
-  <div class="message">Le ML prédit faiblement ; les agents justifient chaque décision avec des
-  sources vérifiées et extraient des facteurs de risque lisibles et prédictifs, mais n'ajoutent rien
-  au texte complet.</div>
-
-  <div class="links">
-    <a class="btn primary" id="demo-link" href="#">Essayer la démo</a>
-    <a class="btn" id="repo-link" href="#">Code source</a>
-    <a class="btn" id="report-link" href="#">Rapport final</a>
-  </div>
-
-  <div class="tiles">
-    <div class="tile"><div class="v">0,297</div><div class="l">AUC-PR de M1-texte au test (prédire l'échec)</div><div class="r">hasard : 0,216 · IC 95 % [0,245 ; 0,369]</div></div>
-    <div class="tile"><div class="v">99,8 %</div><div class="l">citations des agents retrouvées mot pour mot dans le dossier</div><div class="r">5 986 / 6 000, comité sur 600 projets</div></div>
-    <div class="tile"><div class="v">85,3 %</div><div class="l">projets réussis dans le portefeuille choisi (25 % du budget)</div><div class="r">hasard : 77,2 % (p = 0,001) · ±5 pts selon le pool</div></div>
-    <div class="tile"><div class="v">0,509</div><div class="l">AUC-ROC de M1 sur le coffre-fort (données neuves)</div><div class="r">0,5 = hasard : le signal ne se transfère pas</div></div>
-  </div>
-
-  <h2>La question</h2>
-  <p>Le comité d'agents classe-t-il les projets mieux qu'un modèle de ML sur des variables chiffrées
-  ou sur le texte brut du dossier ? Ses sorties apportent-elles une information en plus ? Pour y
-  répondre honnêtement : split temporel (entraînement ≤ 2007, validation 2008–2011, test 2012–2017),
-  tous les réglages sur la validation, chaque test calculé une seule fois, et un
-  <em>coffre-fort</em> de projets évalués en 2025 ou après, ouvert une seule fois à la fin.</p>
-
-  <h2>Le système</h2>
-  <div class="pipeline">
-    <span class="step">Dossier ex ante (daté avant l'approbation, noms masqués)</span><span class="arrow">→</span>
-    <span class="step">Débat Pour / Contre par critère, citations numérotées</span><span class="arrow">→</span>
-    <span class="step">Critique</span><span class="arrow">→</span>
-    <span class="step">Raffinement</span><span class="arrow">→</span>
-    <span class="step">Juge : 5 notes (grille à ancres)</span><span class="arrow">→</span>
-    <span class="step">Vérification des citations (Python)</span>
-  </div>
-  <div class="pipeline">
-    <span class="step">Agents extracteurs : 19 facteurs de risque factuels cités</span><span class="arrow">+</span>
-    <span class="step">ML : gradient boosting, TF-IDF + régression logistique, calibration</span><span class="arrow">→</span>
-    <span class="step">Sac à dos OR-Tools sous budget, ≤ 25 % par pays</span>
-  </div>
-  <p>Modèle de langage : Qwen2.5 7B (local, via Ollama) sur les GPU gratuits de Kaggle. Coût LLM : 0 €.
-  Aucun chiffre ne vient du LLM : comptes et vérifications en Python. Le texte des documents est
-  traité comme une donnée, jamais comme une instruction.</p>
-
-  <h2>Résultats : prédire l'échec d'un projet</h2>
-  <p>AUC-PR au test (classe positive = projet non satisfaisant), avec intervalle de confiance à 95 %
-  (bootstrap). Le trait vertical gris de chaque ligne est le taux de base de son échantillon : un
-  modèle utile est à droite de ce trait.</p>
-  <div class="card">
-    <div id="chart" role="img" aria-label="AUC-PR au test de sept modèles avec intervalles de confiance à 95 %"></div>
-    <div class="legend">
-      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--series-1)" stroke-width="2"/><circle cx="11" cy="5" r="4" fill="var(--series-1)"/></svg>AUC-PR et IC 95 %</span>
-      <span><svg width="10" height="14" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="13" stroke="var(--ref)" stroke-width="2" stroke-dasharray="3 2"/></svg>taux de base (hasard)</span>
+  <!-- ===== 1. HERO ===== -->
+  <section class="hero" id="question">
+    <div class="mono-label">Projet de machine learning · sujet n°10</div>
+    <h1>Des agents d'IA savent-ils <em>choisir</em> les projets à financer&nbsp;?</h1>
+    <div class="qa">
+      <div>
+        <div class="mono-label">La question</div>
+        <p>Un comité d'agents d'IA lit le dossier écrit <strong>avant</strong> le financement, débat, note le
+        projet. Classe-t-il les projets mieux qu'un modèle de machine learning&nbsp;?</p>
+      </div>
+      <div>
+        <div class="mono-label">La réponse</div>
+        <p><strong>Non.</strong> Ses notes ne disent pas quels projets échoueront. Mais chaque note
+        s'appuie sur des phrases du dossier, retrouvées mot pour mot.</p>
+      </div>
+      <div>
+        <div class="mono-label">Pourquoi c'est solide</div>
+        <p><strong><span class="num">8 260</span> vrais projets</strong> de la Banque mondiale, seuls
+        des documents datés avant l'approbation, un test sur des années jamais vues et un coffre-fort
+        ouvert une seule fois.</p>
+      </div>
     </div>
-    <details>
-      <summary>Voir le tableau</summary>
-      <table id="chart-table">
-        <thead><tr><th>Modèle</th><th>Entrées</th><th class="n">n test</th><th class="n">AUC-PR</th><th class="n">IC 95 %</th><th class="n">Taux de base</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </details>
-  </div>
 
-  <h3>Ce que les écarts appariés disent</h3>
-  <table>
-    <thead><tr><th>Comparaison (mêmes projets)</th><th class="n">Écart d'AUC-PR [IC 95 %]</th><th>Lecture</th></tr></thead>
-    <tbody>
-      <tr><td>M1-texte − M1</td><td class="n">+0,039 [0,003 ; 0,082]</td><td>le texte du dossier aide un peu</td></tr>
-      <tr><td>M3 (notes du Juge) − M0</td><td class="n">−0,013 [−0,037 ; 0,046]</td><td>les notes ne prédisent pas</td></tr>
-      <tr><td>M4 (texte + notes) − texte</td><td class="n">−0,031 [−0,088 ; 0,029]</td><td>pas d'apport</td></tr>
-      <tr><td>M7 (texte + sorties du débat) − texte</td><td class="n">+0,027 [−0,059 ; 0,112]</td><td>pas de preuve d'apport</td></tr>
-      <tr><td>M5 (facteurs extraits seuls) − M0</td><td class="n">+0,027 [0,003 ; 0,070]</td><td class="verdict">signal faible mais réel</td></tr>
-      <tr><td>M6 (texte + facteurs) − texte</td><td class="n">+0,003 [−0,039 ; 0,043]</td><td>redondant avec le texte</td></tr>
-    </tbody>
-  </table>
+    <figure class="cloud" style="margin-left:0;margin-right:0">
+      <div class="cloud-head">
+        <p class="cloud-caption">Chaque point est un projet, placé selon son année d'approbation.
+          <span class="key"><i style="background:var(--amber)"></i>jugé en échec par l'évaluation indépendante (IEG), une fois terminé</span>
+          <span class="key"><i style="background:var(--ok-dot)"></i>jugé satisfaisant</span></p>
+        <div class="steps" role="group" aria-label="Étapes du nuage">
+          <button type="button" data-step="0" aria-pressed="true">Les projets</button>
+          <button type="button" data-step="1" aria-pressed="false">Le découpage</button>
+          <button type="button" data-step="2" aria-pressed="false">Le coffre-fort</button>
+        </div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="cloud" role="img" aria-label="Nuage de 8 260 points, un par projet, de 1958 à 2024 ; 26,8 % jugés en échec"></canvas>
+        <div class="tip" id="cloud-tip"></div>
+      </div>
+      <figcaption class="cloud-note" id="cloud-note" aria-live="polite"></figcaption>
+    </figure>
+  </section>
 
-  <h2>Ce que les agents apportent, partie par partie</h2>
-  <div class="card"><h3>Évaluation</h3><p>Les agents juges ne prédisent pas mieux que le texte brut. Les agents extracteurs produisent
-  des facteurs lisibles (réinstallation de populations, cofinanceurs, catégorie environnementale,
-  capacité de l'agence…) qui prédisent seuls un peu mieux que le hasard, sans rien ajouter au texte
-  complet.</p></div>
-  <div class="card"><h3>Multicritère</h3><p>Le Juge note 5 critères (pertinence, efficience économique, faisabilité, risque, impact et
-  durabilité). Mêler ces notes à la probabilité de réussite (score = α × ML + (1 − α) × comité) donne
-  des portefeuilles mieux notés sur les critères ; au test, la perte de réussite n'est pas mesurable,
-  en validation elle l'est. Le choix de α revient au décideur ; aucun α n'est recommandé à partir du
-  test.</p></div>
-  <div class="card"><h3>Sélection</h3><p>Le portefeuille sous budget bat le hasard grâce aux probabilités du ML (avec des probabilités
-  constantes, il ne le bat pas). Les écarts de quelques points entre modèles ne sont pas
-  interprétables : retirer 16 projets du pool déplace le résultat d'environ 5 points.</p></div>
-  <div class="card"><h3>Agentique</h3><p>600 projets débattus sans erreur, 1 582 dossiers lus par les extracteurs, 99,8 % et 97,6 % de
-  citations valides, 0 projet reconnu sur 50 au test de mémorisation. L'apport réel des agents :
-  <strong>chaque note et chaque facteur est justifié par des phrases du dossier, vérifiables</strong>.</p></div>
+  <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
+</div>
 
-  <h2>Le coffre-fort : la leçon des données neuves</h2>
-  <p>Sur 700 projets évalués en 2025 ou après, jamais vus, M1 tombe au niveau du hasard (AUC-ROC
-  0,509 [0,457 ; 0,562]). Le serveur de documents ayant refusé presque tous les téléchargements, le
-  protocole a été amendé <em>avant</em> lecture : M1-texte n'a été mesuré que sur 78 projets, de façon
-  descriptive et non concluante ; les agents n'ont pas pu y être évalués. Les chiffres du test
-  2012–2017 étaient donc optimistes.</p>
-
-  <h2>Limites</h2>
-  <ul>
-    <li>Signal faible : prédire l'issue d'un projet à partir de son dossier ex ante reste très difficile.</li>
-    <li>Un seul passage du comité, avec un modèle 7B ; pas d'ablations ni de mesure de stabilité (quota gratuit).</li>
-    <li>Masquage incomplet (sigles des projets, une grande ville par document) ; aucune mémorisation détectée.</li>
-    <li>Exactitude des facteurs extraits mesurée sur le pilote seulement (14/15 et 13/13 sur deux facteurs vérifiables).</li>
-    <li>Backtest instable (±5 points selon le pool) ; test 2012–2017 consulté pendant la phase 2.</li>
-  </ul>
-
-  <footer>
-    <p>Données : IEG World Bank Project Performance Ratings, relevés IDA/IBRD, WGI, extraits de
-    documents de la Banque mondiale — © Banque mondiale, CC BY 4.0. GeoNames (CC BY 4.0). mledoze/countries (ODbL 1.0). Débat
-    adapté de DIALECTIC (MIT). Modèle : Qwen2.5-7B-Instruct (Apache 2.0). Code sous licence MIT, écrit avec
-    l'aide de Claude Code et relu par l'autrice. Démo pédagogique, pas un conseil d'investissement.</p>
-  </footer>
-</main>
-
-<div class="tip" id="tip"></div>
 <script>
-// Liens : à renseigner après création du dépôt GitHub et déploiement Streamlit Cloud.
+const DATA = {"census":[{"approval_fy":1958,"split":"train","failure":0,"n":1},{"approval_fy":1961,"split":"train","failure":0,"n":1},{"approval_fy":1961,"split":"train","failure":1,"n":1},{"approval_fy":1962,"split":"train","failure":0,"n":3},{"approval_fy":1963,"split":"train","failure":0,"n":2},{"approval_fy":1964,"split":"train","failure":0,"n":7},{"approval_fy":1965,"split":"train","failure":0,"n":5},{"approval_fy":1965,"split":"train","failure":1,"n":2},{"approval_fy":1966,"split":"train","failure":0,"n":10},{"approval_fy":1967,"split":"train","failure":0,"n":17},{"approval_fy":1967,"split":"train","failure":1,"n":3},{"approval_fy":1968,"split":"train","failure":0,"n":31},{"approval_fy":1968,"split":"train","failure":1,"n":6},{"approval_fy":1969,"split":"train","failure":0,"n":53},{"approval_fy":1969,"split":"train","failure":1,"n":6},{"approval_fy":1970,"split":"train","failure":0,"n":68},{"approval_fy":1970,"split":"train","failure":1,"n":11},{"approval_fy":1971,"split":"train","failure":0,"n":60},{"approval_fy":1971,"split":"train","failure":1,"n":8},{"approval_fy":1972,"split":"train","failure":0,"n":63},{"approval_fy":1972,"split":"train","failure":1,"n":10},{"approval_fy":1973,"split":"train","failure":0,"n":64},{"approval_fy":1973,"split":"train","failure":1,"n":19},{"approval_fy":1974,"split":"train","failure":0,"n":77},{"approval_fy":1974,"split":"train","failure":1,"n":27},{"approval_fy":1975,"split":"train","failure":0,"n":102},{"approval_fy":1975,"split":"train","failure":1,"n":25},{"approval_fy":1976,"split":"train","failure":0,"n":86},{"approval_fy":1976,"split":"train","failure":1,"n":33},{"approval_fy":1977,"split":"train","failure":0,"n":93},{"approval_fy":1977,"split":"train","failure":1,"n":33},{"approval_fy":1978,"split":"train","failure":0,"n":90},{"approval_fy":1978,"split":"train","failure":1,"n":41},{"approval_fy":1979,"split":"train","failure":0,"n":91},{"approval_fy":1979,"split":"train","failure":1,"n":52},{"approval_fy":1980,"split":"train","failure":0,"n":121},{"approval_fy":1980,"split":"train","failure":1,"n":61},{"approval_fy":1981,"split":"train","failure":0,"n":102},{"approval_fy":1981,"split":"train","failure":1,"n":61},{"approval_fy":1982,"split":"train","failure":0,"n":110},{"approval_fy":1982,"split":"train","failure":1,"n":64},{"approval_fy":1983,"split":"train","failure":0,"n":103},{"approval_fy":1983,"split":"train","failure":1,"n":57},{"approval_fy":1984,"split":"train","failure":0,"n":89},{"approval_fy":1984,"split":"train","failure":1,"n":60},{"approval_fy":1985,"split":"train","failure":0,"n":103},{"approval_fy":1985,"split":"train","failure":1,"n":43},{"approval_fy":1986,"split":"train","failure":0,"n":90},{"approval_fy":1986,"split":"train","failure":1,"n":50},{"approval_fy":1987,"split":"train","failure":0,"n":106},{"approval_fy":1987,"split":"train","failure":1,"n":59},{"approval_fy":1988,"split":"train","failure":0,"n":99},{"approval_fy":1988,"split":"train","failure":1,"n":51},{"approval_fy":1989,"split":"train","failure":0,"n":95},{"approval_fy":1989,"split":"train","failure":1,"n":56},{"approval_fy":1990,"split":"train","failure":0,"n":82},{"approval_fy":1990,"split":"train","failure":1,"n":43},{"approval_fy":1991,"split":"train","failure":0,"n":75},{"approval_fy":1991,"split":"train","failure":1,"n":40},{"approval_fy":1992,"split":"train","failure":0,"n":57},{"approval_fy":1992,"split":"train","failure":1,"n":23},{"approval_fy":1993,"split":"train","failure":0,"n":73},{"approval_fy":1993,"split":"train","failure":1,"n":31},{"approval_fy":1994,"split":"train","failure":0,"n":102},{"approval_fy":1994,"split":"train","failure":1,"n":43},{"approval_fy":1995,"split":"train","failure":0,"n":120},{"approval_fy":1995,"split":"train","failure":1,"n":47},{"approval_fy":1996,"split":"train","failure":0,"n":137},{"approval_fy":1996,"split":"train","failure":1,"n":39},{"approval_fy":1997,"split":"train","failure":0,"n":126},{"approval_fy":1997,"split":"train","failure":1,"n":33},{"approval_fy":1998,"split":"train","failure":0,"n":156},{"approval_fy":1998,"split":"train","failure":1,"n":45},{"approval_fy":1999,"split":"train","failure":0,"n":147},{"approval_fy":1999,"split":"train","failure":1,"n":46},{"approval_fy":2000,"split":"train","failure":0,"n":128},{"approval_fy":2000,"split":"train","failure":1,"n":48},{"approval_fy":2001,"split":"train","failure":0,"n":126},{"approval_fy":2001,"split":"train","failure":1,"n":35},{"approval_fy":2002,"split":"train","failure":0,"n":118},{"approval_fy":2002,"split":"train","failure":1,"n":45},{"approval_fy":2003,"split":"train","failure":0,"n":138},{"approval_fy":2003,"split":"train","failure":1,"n":68},{"approval_fy":2004,"split":"train","failure":0,"n":146},{"approval_fy":2004,"split":"train","failure":1,"n":66},{"approval_fy":2005,"split":"train","failure":0,"n":149},{"approval_fy":2005,"split":"train","failure":1,"n":81},{"approval_fy":2006,"split":"train","failure":0,"n":186},{"approval_fy":2006,"split":"train","failure":1,"n":66},{"approval_fy":2007,"split":"train","failure":0,"n":161},{"approval_fy":2007,"split":"train","failure":1,"n":65},{"approval_fy":2008,"split":"valid","failure":0,"n":157},{"approval_fy":2008,"split":"valid","failure":1,"n":63},{"approval_fy":2008,"split":"vault","failure":0,"n":1},{"approval_fy":2009,"split":"valid","failure":0,"n":159},{"approval_fy":2009,"split":"valid","failure":1,"n":47},{"approval_fy":2009,"split":"vault","failure":0,"n":3},{"approval_fy":2010,"split":"valid","failure":0,"n":190},{"approval_fy":2010,"split":"valid","failure":1,"n":43},{"approval_fy":2010,"split":"vault","failure":0,"n":1},{"approval_fy":2011,"split":"valid","failure":0,"n":180},{"approval_fy":2011,"split":"valid","failure":1,"n":48},{"approval_fy":2011,"split":"vault","failure":0,"n":2},{"approval_fy":2011,"split":"vault","failure":1,"n":3},{"approval_fy":2012,"split":"test","failure":0,"n":117},{"approval_fy":2012,"split":"test","failure":1,"n":28},{"approval_fy":2012,"split":"vault","failure":0,"n":6},{"approval_fy":2013,"split":"test","failure":0,"n":123},{"approval_fy":2013,"split":"test","failure":1,"n":32},{"approval_fy":2013,"split":"vault","failure":0,"n":13},{"approval_fy":2014,"split":"test","failure":0,"n":111},{"approval_fy":2014,"split":"test","failure":1,"n":33},{"approval_fy":2014,"split":"vault","failure":0,"n":20},{"approval_fy":2014,"split":"vault","failure":1,"n":2},{"approval_fy":2015,"split":"test","failure":0,"n":96},{"approval_fy":2015,"split":"test","failure":1,"n":29},{"approval_fy":2015,"split":"vault","failure":0,"n":28},{"approval_fy":2015,"split":"vault","failure":1,"n":6},{"approval_fy":2016,"split":"test","failure":0,"n":79},{"approval_fy":2016,"split":"test","failure":1,"n":18},{"approval_fy":2016,"split":"vault","failure":0,"n":40},{"approval_fy":2016,"split":"vault","failure":1,"n":9},{"approval_fy":2017,"split":"test","failure":0,"n":70},{"approval_fy":2017,"split":"test","failure":1,"n":23},{"approval_fy":2017,"split":"vault","failure":0,"n":64},{"approval_fy":2017,"split":"vault","failure":1,"n":10},{"approval_fy":2018,"split":"excluded","failure":0,"n":37},{"approval_fy":2018,"split":"excluded","failure":1,"n":10},{"approval_fy":2018,"split":"vault","failure":0,"n":78},{"approval_fy":2018,"split":"vault","failure":1,"n":15},{"approval_fy":2019,"split":"excluded","failure":0,"n":41},{"approval_fy":2019,"split":"excluded","failure":1,"n":15},{"approval_fy":2019,"split":"vault","failure":0,"n":70},{"approval_fy":2019,"split":"vault","failure":1,"n":17},{"approval_fy":2020,"split":"excluded","failure":0,"n":30},{"approval_fy":2020,"split":"excluded","failure":1,"n":10},{"approval_fy":2020,"split":"vault","failure":0,"n":37},{"approval_fy":2020,"split":"vault","failure":1,"n":16},{"approval_fy":2021,"split":"excluded","failure":0,"n":36},{"approval_fy":2021,"split":"excluded","failure":1,"n":7},{"approval_fy":2021,"split":"vault","failure":0,"n":22},{"approval_fy":2021,"split":"vault","failure":1,"n":6},{"approval_fy":2022,"split":"excluded","failure":0,"n":6},{"approval_fy":2022,"split":"vault","failure":0,"n":34},{"approval_fy":2022,"split":"vault","failure":1,"n":9},{"approval_fy":2023,"split":"vault","failure":0,"n":21},{"approval_fy":2023,"split":"vault","failure":1,"n":6},{"approval_fy":2024,"split":"vault","failure":0,"n":9},{"approval_fy":2024,"split":"vault","failure":1,"n":2}],"diffs":[{"label":"M1 − M0","question":"les variables structurées battent-elles le hasard ?","value":0.029742997273990712,"lo":0.008871118860376222,"hi":0.05979399609299456},{"label":"M1-texte − M1","question":"le texte apporte-t-il plus que les variables ?","value":0.03874835890338091,"lo":0.0025519092681064795,"hi":0.08236295135035207},{"label":"M3 − M0","question":"les notes du Juge prédisent-elles ?","value":-0.013303350982590223,"lo":-0.036869217135242306,"hi":0.04602309406634114},{"label":"M4 − texte","question":"les notes ajoutent-elles au texte ?","value":-0.03097558683041035,"lo":-0.08803691181575364,"hi":0.029151500702522887},{"label":"M7 − texte","question":"le débat ajoute-t-il au texte ?","value":0.026846081414461875,"lo":-0.05872465364448895,"hi":0.11165201296472672},{"label":"M5 − M0","question":"les facteurs extraits prédisent-ils ?","value":0.02743961402193279,"lo":0.0034580197642228895,"hi":0.06958154272696235},{"label":"M6 − texte","question":"les facteurs ajoutent-ils au texte ?","value":0.003318043560845474,"lo":-0.038981139969981406,"hi":0.04270146509912333},{"label":"Coffre : M1 − M0","question":"M1 tient-il sur des données neuves ?","value":-0.0035920168797000662,"lo":-0.019372269790702366,"hi":0.02148179613142572}],"vault":{"test":{"value":0.5668146831405254,"ci_low":0.5294078049060544,"ci_high":0.603492188552367},"vault":{"value":0.5093277535894943,"ci_low":0.45666657338636574,"ci_high":0.5622918754104211}},"frontier":{"pool":[["C0026",1,2012],["C0046",0,2012],["C0048",0,2012],["C0060",0,2012],["C0062",0,2012],["C0066",0,2012],["C0116",0,2012],["C0118",0,2012],["C0132",0,2012],["C0144",0,2012],["C0146",0,2012],["C0164",0,2012],["C0182",0,2012],["C0200",0,2012],["C0204",0,2012],["C0208",1,2012],["C0216",0,2012],["C0232",0,2012],["C0238",0,2012],["C0246",1,2012],["C0250",0,2012],["C0254",0,2012],["C0266",1,2012],["C0280",0,2012],["C0302",0,2012],["C0306",0,2012],["C0324",0,2012],["C0332",0,2012],["C0336",0,2012],["C0350",0,2012],["C0368",1,2012],["C0380",1,2012],["C0396",0,2012],["C0420",0,2012],["C0432",0,2012],["C0440",0,2012],["C0448",1,2012],["C0450",0,2012],["C0454",0,2012],["C0462",0,2012],["C0488",0,2012],["C0490",1,2012],["C0494",0,2012],["C0502",1,2012],["C0506",0,2012],["C0510",0,2012],["C0518",0,2012],["C0556",0,2012],["C0570",0,2012],["C0580",0,2012],["C0584",1,2012],["C0008",0,2013],["C0010",0,2013],["C0012",0,2013],["C0018",0,2013],["C0044",0,2013],["C0052",0,2013],["C0068",0,2013],["C0072",0,2013],["C0074",1,2013],["C0078",1,2013],["C0082",0,2013],["C0090",0,2013],["C0092",1,2013],["C0106",0,2013],["C0110",0,2013],["C0122",0,2013],["C0150",0,2013],["C0158",0,2013],["C0160",0,2013],["C0174",0,2013],["C0184",0,2013],["C0186",0,2013],["C0198",0,2013],["C0218",0,2013],["C0226",0,2013],["C0228",0,2013],["C0230",0,2013],["C0234",0,2013],["C0240",1,2013],["C0258",0,2013],["C0278",0,2013],["C0282",0,2013],["C0284",0,2013],["C0286",1,2013],["C0290",0,2013],["C0300",1,2013],["C0326",0,2013],["C0328",0,2013],["C0340",1,2013],["C0346",0,2013],["C0348",0,2013],["C0370",0,2013],["C0372",0,2013],["C0374",0,2013],["C0378",0,2013],["C0382",0,2013],["C0388",1,2013],["C0404",0,2013],["C0408",0,2013],["C0414",0,2013],["C0418",0,2013],["C0430",0,2013],["C0434",1,2013],["C0452",0,2013],["C0458",1,2013],["C0464",0,2013],["C0466",0,2013],["C0476",0,2013],["C0492",0,2013],["C0514",0,2013],["C0524",0,2013],["C0534",0,2013],["C0536",0,2013],["C0538",0,2013],["C0540",0,2013],["C0554",0,2013],["C0558",0,2013],["C0582",0,2013],["C0596",0,2013],["C0014",0,2014],["C0016",0,2014],["C0040",1,2014],["C0042",0,2014],["C0050",0,2014],["C0054",1,2014],["C0088",0,2014],["C0112",0,2014],["C0124",0,2014],["C0138",1,2014],["C0148",0,2014],["C0166",0,2014],["C0172",0,2014],["C0176",1,2014],["C0212",0,2014],["C0224",0,2014],["C0236",0,2014],["C0244",1,2014],["C0262",0,2014],["C0264",0,2014],["C0274",0,2014],["C0276",0,2014],["C0292",0,2014],["C0296",0,2014],["C0304",0,2014],["C0308",0,2014],["C0322",0,2014],["C0334",0,2014],["C0344",0,2014],["C0352",0,2014],["C0356",0,2014],["C0358",0,2014],["C0360",0,2014],["C0400",0,2014],["C0402",1,2014],["C0438",0,2014],["C0456",1,2014],["C0460",0,2014],["C0470",0,2014],["C0474",1,2014],["C0498",0,2014],["C0504",0,2014],["C0508",0,2014],["C0528",0,2014],["C0544",0,2014],["C0550",0,2014],["C0560",1,2014],["C0572",1,2014],["C0574",0,2014],["C0578",0,2014],["C0002",0,2015],["C0022",0,2015],["C0032",0,2015],["C0034",0,2015],["C0036",0,2015],["C0084",0,2015],["C0086",1,2015],["C0094",0,2015],["C0098",0,2015],["C0100",0,2015],["C0114",0,2015],["C0120",0,2015],["C0126",0,2015],["C0128",0,2015],["C0130",0,2015],["C0134",0,2015],["C0142",0,2015],["C0152",1,2015],["C0168",1,2015],["C0170",1,2015],["C0178",0,2015],["C0194",0,2015],["C0202",0,2015],["C0214",0,2015],["C0222",0,2015],["C0294",0,2015],["C0314",1,2015],["C0318",1,2015],["C0330",1,2015],["C0338",0,2015],["C0342",1,2015],["C0362",0,2015],["C0366",1,2015],["C0390",1,2015],["C0410",1,2015],["C0412",0,2015],["C0416",1,2015],["C0426",0,2015],["C0436",1,2015],["C0444",0,2015],["C0468",0,2015],["C0482",1,2015],["C0512",0,2015],["C0516",0,2015],["C0520",1,2015],["C0548",0,2015],["C0552",1,2015],["C0566",0,2015],["C0568",1,2015],["C0588",0,2015],["C0590",1,2015],["C0006",0,2016],["C0024",0,2016],["C0028",1,2016],["C0076",0,2016],["C0096",0,2016],["C0102",0,2016],["C0104",0,2016],["C0136",0,2016],["C0154",0,2016],["C0162",1,2016],["C0188",1,2016],["C0196",0,2016],["C0206",1,2016],["C0220",0,2016],["C0242",0,2016],["C0248",0,2016],["C0256",0,2016],["C0268",0,2016],["C0364",0,2016],["C0386",0,2016],["C0394",0,2016],["C0398",0,2016],["C0406",0,2016],["C0422",0,2016],["C0428",0,2016],["C0442",0,2016],["C0484",0,2016],["C0522",0,2016],["C0526",0,2016],["C0530",1,2016],["C0542",0,2016],["C0586",0,2016],["C0592",0,2016],["C0004",0,2017],["C0020",0,2017],["C0030",1,2017],["C0038",0,2017],["C0056",0,2017],["C0058",1,2017],["C0064",0,2017],["C0070",0,2017],["C0080",0,2017],["C0108",0,2017],["C0140",1,2017],["C0180",0,2017],["C0192",0,2017],["C0210",0,2017],["C0252",0,2017],["C0260",0,2017],["C0270",1,2017],["C0288",0,2017],["C0298",0,2017],["C0310",0,2017],["C0312",1,2017],["C0316",0,2017],["C0354",0,2017],["C0376",0,2017],["C0384",0,2017],["C0392",1,2017],["C0424",1,2017],["C0446",0,2017],["C0472",0,2017],["C0478",0,2017],["C0480",1,2017],["C0486",0,2017],["C0496",0,2017],["C0500",0,2017],["C0532",1,2017],["C0546",1,2017],["C0562",0,2017],["C0564",0,2017],["C0576",0,2017],["C0598",0,2017],["C0600",0,2017]],"alphas":[{"alpha":1.0,"keys":["C0002","C0020","C0022","C0024","C0028","C0032","C0064","C0082","C0086","C0090","C0102","C0104","C0108","C0114","C0120","C0130","C0132","C0136","C0142","C0144","C0146","C0148","C0160","C0178","C0220","C0230","C0246","C0248","C0250","C0296","C0298","C0308","C0312","C0318","C0324","C0332","C0344","C0348","C0350","C0362","C0366","C0370","C0374","C0382","C0386","C0388","C0394","C0400","C0412","C0414","C0426","C0430","C0452","C0460","C0468","C0476","C0480","C0482","C0486","C0490","C0496","C0500","C0502","C0504","C0514","C0518","C0524","C0526","C0532","C0540","C0546","C0550","C0552","C0560","C0562","C0564","C0568","C0576","C0578","C0580","C0582","C0590","C0596","C0598"],"success":0.7976190476190477,"ci":[0.7142857142857143,0.8809523809523809],"impact":6.654761904761905},{"alpha":0.75,"keys":["C0008","C0022","C0032","C0034","C0042","C0058","C0064","C0082","C0086","C0088","C0094","C0102","C0104","C0108","C0110","C0114","C0130","C0132","C0136","C0144","C0146","C0148","C0178","C0186","C0212","C0220","C0222","C0230","C0246","C0248","C0296","C0298","C0304","C0308","C0310","C0312","C0318","C0324","C0332","C0344","C0346","C0350","C0366","C0370","C0372","C0374","C0382","C0386","C0388","C0394","C0396","C0404","C0412","C0414","C0426","C0428","C0430","C0432","C0452","C0460","C0468","C0476","C0480","C0482","C0484","C0486","C0490","C0496","C0500","C0502","C0518","C0524","C0526","C0532","C0540","C0546","C0550","C0558","C0560","C0562","C0564","C0568","C0576","C0578","C0580","C0582","C0590","C0596","C0598"],"success":0.8202247191011236,"ci":[0.7415730337078652,0.898876404494382],"impact":6.853932584269663},{"alpha":0.5,"keys":["C0008","C0022","C0030","C0034","C0038","C0082","C0088","C0094","C0096","C0102","C0104","C0108","C0110","C0114","C0124","C0130","C0132","C0142","C0144","C0146","C0148","C0178","C0192","C0196","C0198","C0202","C0212","C0220","C0222","C0228","C0230","C0248","C0270","C0304","C0308","C0310","C0312","C0324","C0332","C0350","C0358","C0366","C0370","C0372","C0380","C0382","C0386","C0388","C0392","C0394","C0396","C0404","C0412","C0414","C0426","C0428","C0452","C0456","C0460","C0462","C0476","C0480","C0484","C0486","C0490","C0492","C0496","C0500","C0502","C0510","C0526","C0532","C0534","C0540","C0542","C0546","C0560","C0562","C0564","C0570","C0576","C0578","C0580","C0582","C0598"],"success":0.8352941176470589,"ci":[0.7529411764705882,0.9176470588235294],"impact":7.152941176470589},{"alpha":0.25,"keys":["C0022","C0030","C0032","C0034","C0040","C0054","C0068","C0082","C0088","C0094","C0096","C0108","C0110","C0114","C0124","C0130","C0136","C0144","C0146","C0148","C0178","C0192","C0196","C0202","C0206","C0210","C0212","C0220","C0222","C0228","C0242","C0248","C0250","C0254","C0268","C0308","C0312","C0316","C0324","C0328","C0332","C0334","C0338","C0344","C0346","C0350","C0358","C0366","C0370","C0372","C0382","C0386","C0388","C0392","C0394","C0396","C0404","C0410","C0412","C0414","C0428","C0442","C0448","C0452","C0454","C0456","C0460","C0462","C0464","C0474","C0484","C0486","C0490","C0492","C0500","C0502","C0520","C0532","C0534","C0540","C0542","C0546","C0556","C0558","C0560","C0564","C0566","C0580","C0582","C0584","C0586","C0598"],"success":0.7934782608695652,"ci":[0.7065217391304348,0.8695652173913043],"impact":7.336956521739131},{"alpha":0.0,"keys":["C0006","C0022","C0026","C0030","C0032","C0054","C0068","C0082","C0084","C0094","C0096","C0098","C0108","C0110","C0114","C0124","C0130","C0144","C0146","C0148","C0178","C0192","C0196","C0202","C0206","C0210","C0212","C0220","C0222","C0226","C0228","C0242","C0248","C0254","C0268","C0276","C0290","C0294","C0302","C0306","C0308","C0312","C0316","C0318","C0324","C0328","C0332","C0334","C0344","C0346","C0350","C0354","C0358","C0366","C0370","C0372","C0380","C0382","C0386","C0388","C0390","C0392","C0394","C0396","C0410","C0412","C0428","C0442","C0448","C0452","C0454","C0456","C0460","C0462","C0464","C0484","C0486","C0490","C0492","C0500","C0502","C0520","C0530","C0534","C0540","C0542","C0546","C0554","C0556","C0558","C0560","C0564","C0566","C0580","C0582","C0584","C0586","C0598"],"success":0.7857142857142857,"ci":[0.7040816326530612,0.8571428571428571],"impact":7.408163265306122}],"random":{"success":0.7671230581372627,"impact":6.490788505406264}},"excerpt":{"key":"C0350","split":"test","sector":"Water","approval_fy":2012,"failure":0,"sentences":[{"id":13,"text":"Component 1: Construction of Main Irrigation Systems1 (Total cost US$691.03 million, of which Bank Financing US$97.41 million) 14."},{"id":19,"text":"The overall project risk is moderate."},{"id":22,"text":"Staff at both municipal and county PMOs lack familiarity with the Bank requirements and procedures."},{"id":23,"text":"Frequent training will be provided on Bank procedures and guidelines on financial management, procurement, and safeguards during project implementation."},{"id":26,"text":"The project FM Manual will provide guidance to the municipal and county level PMOs."},{"id":33,"text":"The project ERR is estimated at 13%, and the NPV (at a discount rate of 12%) is estimated at US$278.98 million."}],"arguments":[{"criterion":"economic_efficiency","label":"Efficience économique","stance":"pro","claim":"The project has a high economic rate of return, with an estimated ERR of 13%, indicating a positive financial return on investment.","ids":[33]},{"criterion":"economic_efficiency","label":"Efficience économique","stance":"contra","claim":"The high total cost of US$691.03 million may not be justified by the current estimated economic benefits, as the benefits are not clearly quantified.","ids":[13,33]},{"criterion":"risk","label":"Risque","stance":"pro","claim":"The overall project risk is moderate, and the proposed mitigation measures are adequate and well-reflected in the project design.","ids":[19,26]},{"criterion":"risk","label":"Risque","stance":"contra","claim":"Institutional capacity risks exist due to the lack of familiarity with Bank requirements and procedures among staff, which could complicate project implementation.","ids":[22,23]}],"scores":{"risk":8,"economic_efficiency":7}}};
 const LINKS = {
   repo: "https://github.com/frikaya12/investagents",
-  demo: "",  // URL Streamlit Cloud, à ajouter après déploiement
+  demo: "",  // adresse de la démo Streamlit, à renseigner
 };
 document.getElementById("repo-link").href = LINKS.repo;
-document.getElementById("report-link").href = LINKS.repo + "/blob/main/reports/rapport_final.md";
-const demo = document.getElementById("demo-link");
-if (LINKS.demo) { demo.href = LINKS.demo; } else { demo.textContent = "Démo : bientôt en ligne"; demo.removeAttribute("href"); }
+(() => {
+  const d = document.getElementById("demo-link");
+  if (LINKS.demo) { d.href = LINKS.demo; }
+  else { d.textContent = "Démo : bientôt en ligne"; d.removeAttribute("href"); d.classList.add("soon"); }
+})();
 
-// Chiffres : reports/blocB_resultats.md, blocC_m3_m4.md, blocC_m7.md, blocD_m6.md (test, une fois).
-const DATA = [
-  { m: "M1", d: "variables chiffrées ex ante", n: 755, v: 0.259, lo: 0.213, hi: 0.320, base: 0.216 },
-  { m: "M1-texte", d: "TF-IDF du dossier complet", n: 755, v: 0.297, lo: 0.245, hi: 0.369, base: 0.216 },
-  { m: "M3", d: "5 notes du Juge", n: 300, v: 0.200, lo: 0.152, hi: 0.272, base: 0.213 },
-  { m: "M4", d: "texte + 5 notes du Juge", n: 300, v: 0.263, lo: 0.193, hi: 0.361, base: 0.213 },
-  { m: "M7", d: "texte + sorties du débat", n: 300, v: 0.321, lo: 0.236, hi: 0.427, base: 0.213 },
-  { m: "M5", d: "19 facteurs extraits seuls", n: 729, v: 0.241, lo: 0.204, hi: 0.293, base: 0.214 },
-  { m: "M6", d: "texte + facteurs extraits", n: 729, v: 0.300, lo: 0.248, hi: 0.369, base: 0.214 },
-  { m: "M1 · coffre-fort", d: "projets évalués en 2025+", n: 700, v: 0.172, lo: 0.144, hi: 0.211, base: 0.176 },
-];
-const fmt = x => x.toFixed(3).replace(".", ",");
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const frNum = n => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f");
+const frPct = x => (x * 100).toFixed(0) + "\u202f%";
 
-const tbody = document.querySelector("#chart-table tbody");
-DATA.forEach(r => {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${r.m}</td><td>${r.d}</td><td class="n">${r.n}</td><td class="n">${fmt(r.v)}</td>` +
-    `<td class="n">[${fmt(r.lo)} ; ${fmt(r.hi)}]</td><td class="n">${fmt(r.base)}</td>`;
-  tbody.appendChild(tr);
-});
+/* ================= 1. Nuage : un point par projet ================= */
+(() => {
+  const rows = DATA.census;
+  const fy0 = Math.min(...rows.map(r => r.approval_fy)), fy1 = Math.max(...rows.map(r => r.approval_fy));
+  const years = [];
+  for (let y = fy0; y <= fy1; y++) years.push(y);
+  // Par année : échecs en bas (ambre), puis réussites. Dans chaque issue : entraînement, validation,
+  // test, hors découpage, puis coffre-fort (pour que le coffre-fort forme un bloc lisible).
+  const ORDER = ["train", "valid", "test", "excluded", "vault"];
+  const byYear = new Map(years.map(y => [y, []]));
+  for (const fail of [1, 0]) for (const s of ORDER) for (const r of rows)
+    if (r.failure === fail && r.split === s) for (let i = 0; i < r.n; i++) byYear.get(r.approval_fy).push({ fail, split: s });
+  const maxN = Math.max(...years.map(y => byYear.get(y).length));
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  const splitN = s => rows.filter(r => r.split === s).reduce((a, r) => a + r.n, 0);
 
-function draw() {
-  const box = document.getElementById("chart");
-  const W = Math.max(box.clientWidth, 320), rowH = 40, top = 10, bottom = 34;
-  const left = W < 560 ? 92 : 210, right = 16;
-  const H = top + bottom + rowH * DATA.length;
-  const x0 = 0.10, x1 = 0.45;
-  const sx = v => left + (v - x0) / (x1 - x0) * (W - left - right);
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(ns, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
-  for (let t = 0.10; t <= 0.4501; t += 0.05) {
-    el("line", { x1: sx(t), x2: sx(t), y1: top, y2: H - bottom, stroke: "var(--grid)", "stroke-width": 1 });
-    const lab = el("text", { x: sx(t), y: H - bottom + 18, "text-anchor": "middle", fill: "var(--text-muted)", "font-size": 12 });
-    lab.textContent = fmt(t).slice(0, 4);
-  }
-  const ax = el("text", { x: left + (W - left - right) / 2, y: H - 4, "text-anchor": "middle", fill: "var(--text-secondary)", "font-size": 12 });
-  ax.textContent = "AUC-PR au test (plus haut = mieux)";
-  const tip = document.getElementById("tip");
-  DATA.forEach((r, i) => {
-    const y = top + rowH * i + rowH / 2;
-    const name = el("text", { x: 8, y: y - (W < 560 ? 0 : 2), fill: "var(--text-primary)", "font-size": 13, "font-weight": 600, "dominant-baseline": "middle" });
-    name.textContent = r.m;
-    if (W >= 560) {
-      const d = el("text", { x: 8, y: y + 13, fill: "var(--text-muted)", "font-size": 11, "dominant-baseline": "middle" });
-      d.textContent = r.d;
+  const cv = document.getElementById("cloud"), ctx = cv.getContext("2d");
+  const tip = document.getElementById("cloud-tip"), note = document.getElementById("cloud-note");
+  const AMBER = css("--amber"), OK = css("--ok-dot"), RULE = css("--rule"), B2 = css("--bone-2"), B3 = css("--bone-3");
+  let L = null, step = 0, t0 = null, raf = null;
+
+  const NOTES = [
+    `${frNum(total)} projets notés par l'IEG, approuvés de ${fy0} à ${fy1}, chacun avec un dossier d'évaluation daté avant son approbation. ` +
+      `La bande ambre en bas de chaque colonne est la part d'échecs de l'année.`,
+    `On apprend sur le passé et on teste sur l'avenir : entraînement jusqu'en 2007 (${frNum(splitN("train"))} dossiers), ` +
+      `validation 2008–2011 (${frNum(splitN("valid"))}), test 2012–2017 (${frNum(splitN("test"))}). Aucun réglage n'a vu le test.`,
+    `Le coffre-fort : ${frNum(splitN("vault"))} projets évalués par l'IEG en 2025 ou après, mis de côté dès le début ` +
+      `et ouverts une seule fois, à la fin. C'est là qu'on voit si un modèle tient sur des données neuves.`,
+  ];
+
+  function layout() {
+    const W = cv.parentElement.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const padT = 44, padB = 26, colW = W / years.length;
+    const target = Math.max(300, Math.min(440, W * 0.4));
+    let best = null;
+    for (let k = 1; k <= 6; k++) {
+      const p = colW / k, H = Math.ceil(maxN / k) * p;
+      if (p < 1.6) break;
+      if (!best || Math.abs(H - target) < Math.abs(best.H - target)) best = { k, p, H };
     }
-    el("line", { x1: sx(r.base), x2: sx(r.base), y1: y - 12, y2: y + 12, stroke: "var(--ref)", "stroke-width": 2, "stroke-dasharray": "3 2" });
-    el("line", { x1: sx(r.lo), x2: sx(r.hi), y1: y, y2: y, stroke: "var(--series-1)", "stroke-width": 2, "stroke-linecap": "round" });
-    el("circle", { cx: sx(r.v), cy: y, r: 5, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2 });
-    const hit = el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" });
-    hit.addEventListener("mousemove", ev => {
-      tip.innerHTML = `<strong>${r.m}</strong> <span class="t">— ${r.d}</span><br>AUC-PR ${fmt(r.v)} ` +
-        `[${fmt(r.lo)} ; ${fmt(r.hi)}]<br><span class="t">taux de base ${fmt(r.base)} · n = ${r.n}</span>`;
-      tip.style.opacity = 1;
-      tip.style.left = Math.min(ev.pageX + 14, window.innerWidth - 300) + "px";
-      tip.style.top = (ev.pageY + 14) + "px";
-    });
-    hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+    const H = Math.ceil(best.H) + padT + padB;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pts = [];
+    years.forEach((y, yi) => byYear.get(y).forEach((d, i) => {
+      const cx = yi * colW + ((i % best.k) + 0.5) * best.p, cy = padT + best.H - (Math.floor(i / best.k) + 0.5) * best.p;
+      pts.push({ ...d, x: cx, y: cy, y0: -10 - Math.random() * 200, delay: yi * 9 + Math.random() * 260 });
+    }));
+    L = { W, H, padT, padB, colW, r: Math.max(0.7, best.p * 0.36), pts, base: padT + best.H };
+  }
+
+  const xOf = y => (y - fy0) * L.colW;
+  function alphaOf(d) {
+    if (step === 0) return 1;
+    if (step === 1) return d.split === "excluded" || d.split === "vault" ? 0.18 : 1;
+    return d.split === "vault" ? 1 : 0.14;
+  }
+
+  function draw(now) {
+    if (t0 === null) t0 = now;
+    const el = REDUCED ? 1e9 : now - t0;
+    ctx.clearRect(0, 0, L.W, L.H);
+    let moving = false;
+    for (const fail of [0, 1]) {
+      ctx.fillStyle = fail ? AMBER : OK;
+      for (const d of L.pts) {
+        if (d.fail !== fail) continue;
+        const k = Math.min(1, Math.max(0, (el - d.delay) / 700));
+        if (k < 1) moving = true;
+        const e = 1 - Math.pow(1 - k, 3);
+        ctx.globalAlpha = alphaOf(d) * (k === 0 ? 0 : 1);
+        ctx.beginPath(); ctx.arc(d.x, d.y0 + (d.y - d.y0) * e, L.r, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // axe : années repères
+    ctx.font = `12px ${css("--mono")}`; ctx.fillStyle = B3; ctx.textAlign = "center";
+    const every = L.W < 560 ? 20 : 10;
+    for (const y of years) if (y % every === 0) ctx.fillText(y, xOf(y) + L.colW / 2, L.base + 18);
+    if (step === 1) {
+      // Bandes du découpage : fond léger + étiquettes décalées en hauteur (bandes étroites).
+      const bands = [["entraînement ≤ 2007", fy0, 2007, 14], ["validation 2008–2011", 2008, 2011, 14], ["test 2012–2017", 2012, 2017, 30]];
+      const short = L.W < 640;
+      for (const [name, a, b, ty] of bands) {
+        const x = xOf(a), w = xOf(b + 1) - x;
+        if (a !== fy0) { ctx.fillStyle = "rgba(236,230,218,.05)"; ctx.fillRect(x, ty + 6, w, L.base - ty - 6); }
+        ctx.strokeStyle = B3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + w - 0.5, ty + 6); ctx.lineTo(x + w - 0.5, L.base); ctx.stroke();
+        ctx.fillStyle = B2;
+        const lab = short ? name.split(" ")[0] : name;
+        ctx.textAlign = a === fy0 ? "left" : "center";
+        ctx.fillText(lab, a === fy0 ? 0 : Math.min(x + w / 2, L.W - ctx.measureText(lab).width / 2), ty);
+      }
+    }
+    if (step === 2) {
+      ctx.textAlign = "right"; ctx.fillStyle = css("--bone");
+      ctx.fillText("coffre-fort ↓", L.W - 2, 14);
+    }
+    raf = moving ? requestAnimationFrame(draw) : null;
+  }
+  function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
+
+  function setStep(s) {
+    step = s; note.textContent = NOTES[s];
+    document.querySelectorAll(".steps button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step === s)));
+    redraw();
+  }
+  document.querySelectorAll(".steps button").forEach(b => b.addEventListener("click", () => setStep(+b.dataset.step)));
+
+  cv.addEventListener("pointermove", ev => {
+    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
+    const y = years[Math.min(years.length - 1, Math.max(0, Math.floor(x / L.colW)))];
+    const list = byYear.get(y), nf = list.filter(d => d.fail).length;
+    if (!list.length) { tip.style.opacity = 0; return; }
+    tip.innerHTML = `Approuvés en <span class="num">${y}</span> : <span class="num">${frNum(list.length)}</span> projets<br>` +
+      `dont <span class="num">${frNum(nf)}</span> en échec (<span class="num">${frPct(nf / list.length)}</span>)`;
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(0, x - tw / 2), r.width - tw) + "px";
+    tip.style.top = Math.max(0, ev.clientY - r.top - 64) + "px";
   });
-  box.replaceChildren(svg);
-}
-draw();
-window.addEventListener("resize", draw);
+  cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+
+  layout(); setStep(+(new URLSearchParams(location.search).get("etape") || 0));
+  let started = false;
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !started) { started = true; t0 = null; redraw(); } });
+  io.observe(cv);
+  let rw = 0;
+  window.addEventListener("resize", () => {
+    if (cv.parentElement.clientWidth === rw) return;
+    rw = cv.parentElement.clientWidth; layout(); t0 = -1e9; redraw();
+  });
+})();
 </script>
 </body>
 </html>
