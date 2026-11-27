@@ -4,6 +4,7 @@ L'issue IEG réelle n'est montrée qu'après le bouton « Révéler l'issue ».
 """
 
 import random
+import time
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -101,6 +102,26 @@ st.caption("Pour chaque critère, un avocat Pour et un avocat Contre argumentent
            "anglais "
            "par le LLM (Qwen2.5 7B via Ollama), comme les dossiers ; phrases citées surlignées, "
            "toutes vérifiées en Python.")  # fmt: skip
+
+# Relecture pas à pas du débat enregistré (aucun appel au LLM) : les arguments s'affichent un par
+# un avec leurs phrases citées, puis le compte des citations vérifiées par Python.
+if st.button("▶ Rejouer le débat", key=f"replay_{key}"):
+    st.caption("Relecture d'un débat enregistré, pas un appel en direct.")
+    box = st.container()
+    for a in s["arguments"]:
+        title = "Pour" if a["stance"] == "pro" else "Contre"
+        html = (ui.badge(f"{CRITERIA_FR[a['criterion']]} · {title}",
+                         "pro" if a["stance"] == "pro" else "con")
+                + f"<p style='margin:.5rem 0'>{ui.escape(a['claim'])}</p>"
+                + "".join(ui.quote(q[:400]) for q in a["cited"][:3])
+                + ui.badge("citation vérifiée" if a["citation_valid"] else "citation non vérifiée",
+                           "neutral"))  # fmt: skip
+        box.markdown(f'<div class="ia-card">{html}</div>', unsafe_allow_html=True)
+        time.sleep(0.6)
+    n_ok = sum(bool(a["citation_valid"]) for a in s["arguments"])
+    st.success(f"{n_ok} / {len(s['arguments'])} citations vérifiées par Python, mot pour mot dans "
+               "le dossier. L'issue réelle se révèle en bas de page.")  # fmt: skip
+
 tabs = st.tabs([f"{CRITERIA_FR[c]} · {scores[c]['score']}/10" for c in data.CRITERIA])
 for tab, c in zip(tabs, data.CRITERIA, strict=True):
     with tab:

@@ -52,6 +52,15 @@ def test_fiche_reveal_button_shows_outcome():
     assert at.error or at.success  # issue révélée
 
 
+def test_fiche_replay_button_replays_recorded_debate():
+    at = run_page("fiche")
+    replay = next(b.key for b in at.button if b.key and b.key.startswith("replay_"))
+    at.button(key=replay).click().run()
+    assert not at.exception
+    assert any("pas un appel en direct" in c.value for c in at.caption)
+    assert any("citations vérifiées par Python" in s.value for s in at.success)
+
+
 def test_decision_slider_updates_portfolio():
     at = run_page("decision")
     before = [mt.value for mt in at.metric]
