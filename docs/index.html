@@ -157,6 +157,29 @@
   .vault-cols strong { color: var(--bone); }
   @media (max-width: 760px) { .vault-cols { grid-template-columns: 1fr; gap: 8px; } #vault-svg { height: 170px; } }
 
+  /* ---------- 6. sélection ---------- */
+  .sel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px; margin-top: 34px; align-items: start; }
+  #pool { display: block; width: 100%; overflow: visible; }
+  #pool circle { transition: fill .45s, opacity .45s, r .45s; }
+  #pool text { font: 11px var(--mono); fill: var(--bone-3); }
+  .slider { margin: 4px 0 22px; }
+  .alpha-label { font-size: 15px; color: var(--bone-2); }
+  .alpha-label .num { color: var(--amber); font-size: 18px; }
+  .slider input { width: 100%; accent-color: var(--amber); margin: 10px 0 4px; height: 28px; }
+  .slider .ticks { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--bone-3); }
+  .slider .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--bone-2); margin-top: 2px; }
+  .readout { border-top: 1px solid var(--rule); padding-top: 14px; }
+  .readout .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .readout .lab { color: var(--bone-2); font-size: 14px; }
+  .readout .v { font: 500 26px var(--mono); color: var(--bone); white-space: nowrap; }
+  .readout .ci, .readout .rnd { display: block; font: 12px var(--mono); color: var(--bone-3); text-align: right; }
+  .pool-key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--bone-2); margin-top: 10px; }
+  .pool-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .sel-note { color: var(--bone-2); font-size: 15px; max-width: 75ch; margin-top: 26px; }
+  .sel-note strong { color: var(--bone); }
+  #alpha-note { color: var(--bone-3); font-size: 13px; min-height: 2.6em; margin-top: 10px; }
+  @media (max-width: 860px) { .sel { grid-template-columns: 1fr; gap: 20px; } }
+
   @media (max-width: 760px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
@@ -326,6 +349,45 @@
       le modèle texte n'a été mesuré que sur 78 projets (12 échecs), sans
       conclusion possible, et les agents n'y ont pas été évalués. Le protocole a été amendé avant lecture.</p>
     </div>
+  </section>
+
+  <!-- ===== 6. SÉLECTION ===== -->
+  <section id="selection">
+    <div class="mono-label">Décider sous budget</div>
+    <h2>Qui financer&nbsp;? À vous de régler le poids du comité</h2>
+    <p class="lede">Score d'un projet = α × probabilité de réussite (machine learning) + (1 − α) × note moyenne du
+    comité. Un sac à dos exact choisit, chaque année, les projets qui tiennent dans 25 % du budget (au plus 25 %
+    par pays). Les cinq valeurs de α ont été fixées à l'avance et calculées une fois sur les 295 projets
+    de test notés par le comité.</p>
+    <div class="sel">
+      <div>
+        <svg id="pool" role="img" aria-label="Les 295 projets du test, regroupés par année d'approbation ; les projets choisis sont pleins"></svg>
+        <div class="pool-key">
+          <span><i style="background:var(--bone)"></i>choisi, réussi</span>
+          <span><i style="background:var(--amber)"></i>choisi, en échec (issue réelle)</span>
+          <span><i style="border:1px solid var(--bone-3)"></i>non choisi</span>
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <label class="alpha-label" for="alpha">Poids du machine learning&nbsp;: <span class="num">α = <span id="alpha-v"></span></span></label>
+          <input type="range" id="alpha" min="0" max="4" step="1" value="0">
+          <div class="ticks" id="alpha-ticks"></div>
+          <div class="ends"><span>tout ML</span><span>tout comité</span></div>
+        </div>
+        <div class="readout">
+          <div class="row"><span class="lab">Projets choisis</span><span class="v" id="r-n"></span></div>
+          <div class="row"><span class="lab">Projets réussis<br>(issue réelle)</span><span><span class="v" id="r-s"></span><span class="ci" id="r-sci"></span><span class="rnd">hasard 76,7 %</span></span></div>
+          <div class="row"><span class="lab">Note d'impact du comité<br>(moyenne, sur 10)</span><span><span class="v" id="r-i"></span><span class="rnd">hasard 6,49</span></span></div>
+        </div>
+        <p id="alpha-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="sel-note"><strong>Lecture honnête.</strong> Au test, les écarts de réussite entre les α sont dans le
+    bruit (intervalles qui se chevauchent)&nbsp;; en validation, passer de α = 1 à α = 0 coûte
+    −13,0 points. La note du comité monte (+0,75 point de α = 1 à α = 0), mais c'est
+    vrai par construction&nbsp;: le portefeuille suit mieux le jugement du comité, ce qui ne dit pas que les
+    projets auront plus d'impact. Aucun α n'est recommandé&nbsp;: le choix revient au décideur.</p>
   </section>
 
   <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
@@ -696,6 +758,61 @@ const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécabl
   }, { threshold: 0.6 });
   io.observe(svg);
   window.addEventListener("resize", draw);
+})();
+
+/* ===== 6. Sélection : le curseur α change le portefeuille ; on voit quels projets entrent et sortent ===== */
+(() => {
+  const F = DATA.frontier, svg = document.getElementById("pool"), NS = "http://www.w3.org/2000/svg";
+  const input = document.getElementById("alpha");
+  const fa = a => String(a).replace(".", ",");
+  const fp = x => (x * 100).toFixed(1).replace(".", ",") + "\u202f%";
+  document.getElementById("alpha-ticks").innerHTML = F.alphas.map(a => `<span>${fa(a.alpha)}</span>`).join("");
+  const years = [...new Set(F.pool.map(p => p[2]))].sort();
+  const circles = new Map();
+  function layout() {
+    const W = svg.clientWidth || 600, narrow = W < 500, cols = narrow ? 2 : 3;
+    const perRow = narrow ? 12 : 10, gx = (W - (cols - 1) * 24) / cols, pitch = Math.min(gx / perRow, 22);
+    let y0 = 0, H = 0;
+    svg.replaceChildren(); circles.clear();
+    years.forEach((y, yi) => {
+      const c = yi % cols, items = F.pool.filter(p => p[2] === y);
+      if (c === 0 && yi > 0) y0 = H + 18;
+      const x0 = c * (gx + 24);
+      const t = document.createElementNS(NS, "text"); t.setAttribute("x", x0); t.setAttribute("y", y0 + 11); t.textContent = `approuvés en ${y}`; svg.appendChild(t);
+      items.forEach((p, i) => {
+        const cx = x0 + (i % perRow + 0.5) * pitch, cy = y0 + 22 + (Math.floor(i / perRow) + 0.5) * pitch;
+        const e = document.createElementNS(NS, "circle");
+        e.setAttribute("cx", cx); e.setAttribute("cy", cy); e.setAttribute("r", pitch * 0.34);
+        e.setAttribute("stroke-width", 1); svg.appendChild(e); circles.set(p[0], { e, fail: p[1], r: pitch * 0.34 });
+        H = Math.max(H, cy + pitch / 2);
+      });
+    });
+    svg.setAttribute("viewBox", `0 0 ${W} ${H + 4}`); svg.style.height = (H + 4) + "px";
+  }
+  function update() {
+    const a = F.alphas[+input.value], chosen = new Set(a.keys);
+    for (const [k, c] of circles) {
+      const on = chosen.has(k);
+      c.e.setAttribute("fill", on ? (c.fail ? css("--amber") : css("--bone")) : "transparent");
+      c.e.setAttribute("stroke", on ? "transparent" : css("--bone-3"));
+      c.e.setAttribute("opacity", on ? 1 : 0.45);
+    }
+    document.getElementById("alpha-v").textContent = fa(a.alpha);
+    document.getElementById("r-n").textContent = String(a.keys.length);
+    document.getElementById("r-s").textContent = fp(a.success);
+    document.getElementById("r-sci").textContent = `IC 95\u202f% [${fp(a.ci[0]).replace(/\u202f%/, "")}\u00a0; ${fp(a.ci[1]).replace(/\u202f%/, "")}]`;
+    document.getElementById("r-i").textContent = a.impact.toFixed(2).replace(".", ",");
+    input.setAttribute("aria-valuetext", `alpha ${fa(a.alpha)} : ${a.keys.length} projets, ${fp(a.success)} réussis`);
+    document.getElementById("alpha-note").textContent = a.alpha === 0
+      ? fr("À α = 0, plusieurs portefeuilles ont exactement la même valeur (notes entières) : le solveur en choisit un, qui peut changer d'une machine à l'autre.")
+      : "";
+  }
+  input.addEventListener("input", update);
+  const qa = new URLSearchParams(location.search).get("alpha");
+  if (qa !== null) input.value = qa;
+  layout(); update();
+  let rw = 0;
+  window.addEventListener("resize", () => { if (svg.clientWidth !== rw) { rw = svg.clientWidth; layout(); update(); } });
 })();
 </script>
 </body>
