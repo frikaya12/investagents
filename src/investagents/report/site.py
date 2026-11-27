@@ -86,15 +86,25 @@ def site_data(m: Metrics) -> dict:
         "vault": {"test": v["roc_m1"], "vault": v["roc_vault_m1"]},
         "frontier": chart_frontier_portfolios(m),
         "excerpt": excerpt(),
-    }
+        "big": [
+            {"value": v["m1t_aucpr"]["value"], "lo": v["m1t_aucpr"]["ci_low"],
+             "hi": v["m1t_aucpr"]["ci_high"], "base": v["base_test_text"], "scale": [0.15, 0.40]},
+            {"value": v["c_m3_aucpr"]["value"], "lo": v["c_m3_aucpr"]["ci_low"],
+             "hi": v["c_m3_aucpr"]["ci_high"], "base": v["c_base"], "scale": [0.15, 0.40]},
+            {"value": v["pf25"]["count_share_satisfactory"], "lo": v["pf25"]["count_share_ci"][0],
+             "hi": v["pf25"]["count_share_ci"][1], "base": v["pf25"]["random_count"],
+             "base_lo": v["pf25_random_band"]["p2_5"], "base_hi": v["pf25_random_band"]["p97_5"],
+             "scale": [0.70, 0.95]},
+        ],
+    }  # fmt: skip
 
 
-PUNCT_RE = re.compile(r" ([;:?!»])")
+PUNCT_RE = re.compile(r" ([;:?!%»])")
 BLOCK_RE = re.compile(r"(<(?:style|script)\b.*?</(?:style|script)>)", re.S)
 
 
 def french_spacing(html: str) -> str:
-    """Espace insécable avant ; : ? ! » dans le texte, jamais dans le CSS ni le JavaScript (où
+    """Espace insécable avant ; : ? ! % » dans le texte, jamais dans le CSS ni le JavaScript (où
     « a ? b : c » doit rester intact). Le JavaScript applique la même règle avec fr()."""
     parts = BLOCK_RE.split(html)
     return "".join(p if BLOCK_RE.fullmatch(p) else PUNCT_RE.sub("\u00a0\\1", p) for p in parts)

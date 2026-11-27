@@ -112,6 +112,18 @@
     .verify { grid-template-columns: 1fr; }
   }
 
+  /* ---------- 3. trois chiffres ---------- */
+  .bigs { margin-top: 36px; border-top: 1px solid var(--rule); }
+  .big-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 48px; align-items: center; padding: 34px 0; border-bottom: 1px solid var(--rule); }
+  .big-n { font: 500 clamp(64px, 11vw, 136px)/.95 var(--mono); letter-spacing: -.04em; color: var(--bone); font-variant-numeric: tabular-nums; }
+  .big-row.neg .big-n { color: var(--bone-3); }
+  .big-row h3 { font: 400 26px/1.2 var(--serif); margin: 0 0 8px; }
+  .big-row p { color: var(--bone-2); font-size: 15px; margin: 0 0 12px; }
+  .scale { display: block; width: 100%; height: 46px; overflow: visible; }
+  .scale text { font: 11px var(--mono); fill: var(--bone-3); }
+  .aucpr-note { color: var(--bone-3); font-size: 14px; margin-top: 18px; max-width: 75ch; }
+  @media (max-width: 760px) { .big-row { grid-template-columns: 1fr; padding: 26px 0; } }
+
   @media (max-width: 760px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
@@ -210,6 +222,46 @@
     <p class="reveal" id="reveal"></p>
   </section>
 
+  <!-- ===== 3. TROIS CHIFFRES ===== -->
+  <section id="chiffres">
+    <div class="mono-label">Les résultats, en trois chiffres</div>
+    <h2>Le machine learning prédit un peu. Le comité, non.</h2>
+    <div class="bigs">
+      <div class="big-row">
+        <div class="big-n" data-big="0">{{site_m1t_aucpr_v}}</div>
+        <div>
+          <h3>Le texte du dossier, lu par un modèle simple, repère un peu les échecs</h3>
+          <p>AUC-PR au test du modèle TF-IDF + régression logistique, IC 95 % {{site_m1t_aucpr_ci}}.
+          Hasard sur ces mêmes {{n_test_text}} projets de test : <span class="num">{{base_test_text}}</span>.</p>
+          <svg class="scale" data-scale="0" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="big-row neg">
+        <div class="big-n" data-big="1">{{site_c_m3_aucpr_v}}</div>
+        <div>
+          <h3>Les cinq notes du Juge, elles, ne font pas mieux que le hasard</h3>
+          <p>AUC-PR au test des notes du comité d'agents, IC 95 % {{site_c_m3_aucpr_ci}}.
+          Hasard sur ces mêmes {{c_n_test}} projets : <span class="num">{{c_base}}</span>. Ajoutées au texte, elles
+          n'apportent rien non plus : écart apparié {{m4_minus_text}}.</p>
+          <svg class="scale" data-scale="1" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="big-row">
+        <div class="big-n" data-big="2">{{pf25_share}}</div>
+        <div>
+          <h3>Choisir sous budget avec les probabilités du ML bat le hasard</h3>
+          <p>Projets réussis dans le portefeuille choisi au test ({{pf25_n}} projets sur {{pf_n_pool}}, 25 % du budget).
+          Portefeuilles tirés au hasard dans ce même pool : {{pf25_random}} en moyenne, 95 % d'entre eux entre
+          {{pf25_random_band}}. Résultat instable selon le pool (voir les limites).</p>
+          <svg class="scale" data-scale="2" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+    <p class="aucpr-note">AUC-PR&nbsp;: qualité du classement des projets du plus risqué au moins risqué
+    (1 = parfait). Un classement au hasard vaut la part d'échecs de l'échantillon&nbsp;: c'est le trait
+    pointillé, différent pour chaque échantillon.</p>
+  </section>
+
   <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
 </div>
 
@@ -230,7 +282,7 @@ const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const frNum = n => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f");
 const frPct = x => (x * 100).toFixed(0) + "\u202f%";
-const fr = t => t.replace(/ ([;:?!\u00bb])/g, "\u00a0$1");  // espace ins\u00e9cable fran\u00e7aise
+const fr = t => t.replace(/ ([;:?!%\u00bb])/g, "\u00a0$1");  // espace insécable française avant ; : ? ! guillemet fermant
 
 /* ================= 1. Nuage : un point par projet ================= */
 (() => {
@@ -449,10 +501,49 @@ const fr = t => t.replace(/ ([;:?!\u00bb])/g, "\u00a0$1");  // espace ins\u00e9c
 
   const okWord = ex.failure ? "en échec" : "satisfaisant";
   document.getElementById("reveal").innerHTML = fr(
-    `<strong>Ce que la note ne dit pas.</strong> Ce projet a été jugé ${okWord} par l'IEG une fois terminé. ` +
-    `Mais sur les {{c_n_test}} projets de test du comité, les cinq notes du Juge ne repèrent pas les échecs : ` +
-    `AUC-PR <span class="num">{{c_m3_aucpr}}</span>, contre <span class="num">{{c_base}}</span> pour le hasard sur ce même échantillon. ` +
-    `Les agents justifient bien ; ils ne prévoient pas.`);
+    `<strong>Et ce projet&nbsp;?</strong> Il a été jugé ${okWord} par l'IEG une fois terminé. ` +
+    `Mais une note bien justifiée n'est pas une bonne prévision&nbsp;: sur l'ensemble du test, les notes du Juge ` +
+    `ne repèrent pas les échecs (ci-dessous).`);
+})();
+
+/* ===== 3. Trois chiffres : le chiffre reste fixe ; sur l'échelle, le point part du hasard et s'en écarte ===== */
+(() => {
+  const NS = "http://www.w3.org/2000/svg", A = css("--amber"), B2 = css("--bone-2"), B3 = css("--bone-3"), RULE = css("--rule");
+  const isPct = i => i === 2;
+  const fmt = (x, i) => isPct(i) ? (x * 100).toFixed(1).replace(".", ",") + "\u202f%" : x.toFixed(3).replace(".", ",");
+  const svgs = [...document.querySelectorAll(".scale")];
+  const state = DATA.big.map(() => ({ k: 1 }));
+  function el(svg, tag, at) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+  function drawScale(i) {
+    const d = DATA.big[i], svg = svgs[i], W = svg.clientWidth || 400, [a, b] = d.scale;
+    const sx = v => 8 + (v - a) / (b - a) * (W - 16), y = 22, k = state[i].k;
+    svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${W} 46`);
+    el(svg, "line", { x1: 8, x2: W - 8, y1: y, y2: y, stroke: RULE, "stroke-width": 1 });
+    if (d.base_lo !== undefined) el(svg, "rect", { x: sx(d.base_lo), y: y - 7, width: sx(d.base_hi) - sx(d.base_lo), height: 14, fill: "rgba(236,230,218,.08)", rx: 2 });
+    el(svg, "line", { x1: sx(d.base), x2: sx(d.base), y1: y - 12, y2: y + 12, stroke: B2, "stroke-width": 1.5, "stroke-dasharray": "3 2" });
+    const t = el(svg, "text", { x: sx(d.base), y: 44, "text-anchor": "middle" }); t.textContent = "hasard " + fmt(d.base, i);
+    const v = d.base + (d.value - d.base) * k, lo = d.base + (d.lo - d.base) * k, hi = d.base + (d.hi - d.base) * k;
+    const col = i === 1 ? B2 : A;
+    el(svg, "line", { x1: sx(lo), x2: sx(hi), y1: y, y2: y, stroke: col, "stroke-width": 2, "stroke-linecap": "round", opacity: k });
+    el(svg, "circle", { cx: sx(v), cy: y, r: 6, fill: col, stroke: css("--ink"), "stroke-width": 2 });
+    const tl = el(svg, "text", { x: 8, y: 8 }); tl.textContent = fmt(a, i);
+    const tr = el(svg, "text", { x: W - 8, y: 8, "text-anchor": "end" }); tr.textContent = fmt(b, i);
+  }
+  svgs.forEach((_, i) => drawScale(i));
+  if (!REDUCED) state.forEach(st => { st.k = 0; });
+  svgs.forEach((_, i) => drawScale(i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || REDUCED) return;
+    io.unobserve(e.target);
+    const i = +e.target.dataset.scale, t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / 1100), e3 = 1 - Math.pow(1 - k, 3);
+      state[i].k = e3; drawScale(i);
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }), { threshold: 0.6 });
+  svgs.forEach(s => io.observe(s));
+  window.addEventListener("resize", () => svgs.forEach((_, i) => drawScale(i)));
 })();
 </script>
 </body>

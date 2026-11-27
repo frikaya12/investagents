@@ -88,6 +88,8 @@ ALLOWED_NUMBERS = {
     "19",  # 19 facteurs de risque (grille du bloc D)
     "2007", "2008", "2011", "2012", "2017", "2025",  # découpage temporel et coffre-fort
     "0,5",  # AUC-ROC du hasard (définition)
+    "25",  # budget = 25 % de la cohorte, plafond 25 % par pays (fixés à l'avance)
+    "95",  # niveau des intervalles de confiance
     "1", "0,75", "0,25", "0",  # valeurs de α fixées à l'avance
     "7B", "2.5",  # Qwen2.5 7B
     "4.0", "1.0",  # licences CC BY 4.0, ODbL 1.0
