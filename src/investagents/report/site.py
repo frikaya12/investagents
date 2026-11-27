@@ -89,6 +89,17 @@ def site_data(m: Metrics) -> dict:
     }
 
 
+PUNCT_RE = re.compile(r" ([;:?!»])")
+BLOCK_RE = re.compile(r"(<(?:style|script)\b.*?</(?:style|script)>)", re.S)
+
+
+def french_spacing(html: str) -> str:
+    """Espace insécable avant ; : ? ! » dans le texte, jamais dans le CSS ni le JavaScript (où
+    « a ? b : c » doit rester intact). Le JavaScript applique la même règle avec fr()."""
+    parts = BLOCK_RE.split(html)
+    return "".join(p if BLOCK_RE.fullmatch(p) else PUNCT_RE.sub("\u00a0\\1", p) for p in parts)
+
+
 def render(m: Metrics | None = None) -> str:
     m = m or load()
     html = TEMPLATE.read_text(encoding="utf-8")
@@ -98,6 +109,7 @@ def render(m: Metrics | None = None) -> str:
     # Espace fine insécable entre chiffres (« 8 260 ») : l'espace insécable normale est trop large
     # en police à chasse fixe.
     html = KEY_RE.sub(lambda g: escape(THIN_RE.sub("\u202f", m.txt[g.group(1)])), html)
+    html = french_spacing(html)
     data = json.dumps(site_data(m), ensure_ascii=False, separators=(",", ":"))
     data = data.replace("</", "<\\/")  # jamais de </script> dans le JSON
     if "/*@@DATA@@*/null" not in html:

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InvestAgents : des agents d'IA savent-ils choisir les projets à financer ?</title>
-<meta name="description" content="8 260 projets réels de la Banque mondiale, un comité d'agents d'IA, des modèles de machine learning : ce que les agents apportent vraiment, chiffres vérifiés.">
+<title>InvestAgents : des agents d'IA savent-ils choisir les projets à financer ?</title>
+<meta name="description" content="8 260 projets réels de la Banque mondiale, un comité d'agents d'IA, des modèles de machine learning : ce que les agents apportent vraiment, chiffres vérifiés.">
 <meta name="color-scheme" content="dark">
 <!-- Fichier généré par `uv run python -m investagents.report.site` depuis
-     src/investagents/report/site_template.html : ne pas modifier à la main. -->
+     src/investagents/report/site_template.html : ne pas modifier à la main. -->
 <style>
   :root {
     --ink: #0e0f12;
@@ -72,6 +72,46 @@
          padding: 8px 10px; font-size: 13px; line-height: 1.45; color: var(--bone); opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 5; }
   .tip .num { color: var(--amber); }
 
+
+  /* ---------- 2. dossier ---------- */
+  .dossier-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: 132px; margin-top: 40px; }
+  .doc-head, .args-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+  .doc { font: 16px/1.65 var(--serif); color: var(--bone-2); }
+  .sent { position: relative; padding: 4px 8px 4px 46px; margin: 0 -8px 2px; border-radius: 3px; transition: color .25s, background .25s; }
+  .sent .sid { position: absolute; left: 8px; top: 7px; font: 500 11px var(--mono); color: var(--bone-3); }
+  .sent.on { color: var(--bone); background: var(--amber-dim); }
+  .sent.on .sid { color: var(--amber); }
+  .gap { padding-left: 46px; color: var(--bone-3); font: 13px var(--mono); margin: 4px 0; }
+  .crit { margin: 0 0 26px; }
+  .crit-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .crit-title h3 { font: 400 22px/1.2 var(--serif); margin: 0; }
+  .score { font: 500 13px var(--mono); color: var(--bone-2); white-space: nowrap; }
+  .score b { color: var(--bone); font-size: 18px; font-weight: 600; }
+  .arg { display: block; width: 100%; text-align: left; font: inherit; color: var(--bone-2); background: transparent; border: 0;
+         border-left: 2px solid var(--rule); padding: 6px 0 8px 14px; margin: 0 0 6px; cursor: pointer; transition: color .25s, border-color .25s; }
+  .arg .stance { display: block; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bone-3); margin-bottom: 2px; }
+  .arg .claim { font-size: 15px; line-height: 1.5; }
+  .arg.on { color: var(--bone); border-left-color: var(--amber); }
+  .arg.on .stance { color: var(--amber); }
+  .arg .inline-q { display: none; }
+  #links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #links path { fill: none; stroke: var(--amber); stroke-width: 1.4; opacity: .22; transition: opacity .25s, stroke-width .25s; }
+  #links path.contra { stroke-dasharray: 5 4; }
+  #links path.on { opacity: 1; stroke-width: 1.8; }
+  .verify { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 48px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .verify .big { font: 500 28px var(--mono); color: var(--bone); }
+  .verify p { color: var(--bone-3); font-size: 14px; margin: 2px 0 0; max-width: 30ch; }
+  .reveal { margin-top: 36px; max-width: 70ch; color: var(--bone-2); }
+  .reveal strong { color: var(--bone); }
+  @media (max-width: 860px) {
+    .dossier-grid { grid-template-columns: 1fr; }
+    .doc-col, #links { display: none; }
+    .arg .inline-q { display: block; margin-top: 8px; font: 14px/1.55 var(--serif); color: var(--bone-2); }
+    .arg .inline-q span { display: block; padding: 4px 0 4px 10px; border-left: 2px solid var(--amber); margin-top: 6px; }
+    .arg .inline-q .sid { font: 500 11px var(--mono); color: var(--amber); margin-right: 6px; }
+    .verify { grid-template-columns: 1fr; }
+  }
+
   @media (max-width: 760px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
@@ -133,11 +173,41 @@
         </div>
       </div>
       <div class="canvas-box">
-        <canvas id="cloud" role="img" aria-label="Nuage de 8 260 points, un par projet, de 1958 à 2024 ; 26,8 % jugés en échec"></canvas>
+        <canvas id="cloud" role="img" aria-label="Nuage de 8 260 points, un par projet, de 1958 à 2024 ; 26,8 % jugés en échec"></canvas>
         <div class="tip" id="cloud-tip"></div>
       </div>
       <figcaption class="cloud-note" id="cloud-note" aria-live="polite"></figcaption>
     </figure>
+  </section>
+
+  <!-- ===== 2. DOSSIER ===== -->
+  <section id="dossier">
+    <div class="mono-label">Comment travaillent les agents</div>
+    <h2>Chaque argument renvoie à une phrase du dossier</h2>
+    <p class="lede">Un vrai dossier de l'échantillon de test, tel que les agents l'ont lu (texte original en
+    anglais, noms de pays masqués). Un avocat <em>Pour</em> et un avocat <em>Contre</em> argumentent critère par
+    critère en citant les phrases par leur numéro ; un Juge note. Survolez ou touchez un argument : le trait
+    d'ambre mène à la phrase qu'il cite.</p>
+
+    <div class="dossier-grid" id="dossier-grid">
+      <div class="doc-col">
+        <div class="doc-head"><span class="mono-label">Dossier d'évaluation · extrait</span><span class="mono-label" id="doc-meta"></span></div>
+        <div class="doc" id="doc"></div>
+      </div>
+      <div class="args-col">
+        <div class="args-head"><span class="mono-label">Le débat des agents</span><span class="mono-label">note du Juge</span></div>
+        <div id="args"></div>
+      </div>
+      <svg id="links" aria-hidden="true"></svg>
+    </div>
+
+    <div class="verify">
+      <div><div class="big">99,8 %</div><p>des citations des juges retrouvées mot pour mot dans le dossier par Python (5 986 / 6 000)</p></div>
+      <div><div class="big">97,6 %</div><p>pour les agents extracteurs, qui relèvent 19 facteurs de risque factuels</p></div>
+      <div><div class="big">0 / 50</div><p>projets reconnus de mémoire par le modèle de langage (test de reconnaissance)</p></div>
+    </div>
+
+    <p class="reveal" id="reveal"></p>
   </section>
 
   <footer style="padding:96px 0 48px;color:var(--bone-3);font-size:13px">Section en construction.</footer>
@@ -160,6 +230,7 @@ const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const frNum = n => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f");
 const frPct = x => (x * 100).toFixed(0) + "\u202f%";
+const fr = t => t.replace(/ ([;:?!\u00bb])/g, "\u00a0$1");  // espace ins\u00e9cable fran\u00e7aise
 
 /* ================= 1. Nuage : un point par projet ================= */
 (() => {
@@ -265,7 +336,7 @@ const frPct = x => (x * 100).toFixed(0) + "\u202f%";
   function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
 
   function setStep(s) {
-    step = s; note.textContent = NOTES[s];
+    step = s; note.textContent = fr(NOTES[s]);
     document.querySelectorAll(".steps button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step === s)));
     redraw();
   }
@@ -294,6 +365,94 @@ const frPct = x => (x * 100).toFixed(0) + "\u202f%";
     if (cv.parentElement.clientWidth === rw) return;
     rw = cv.parentElement.clientWidth; layout(); t0 = -1e9; redraw();
   });
+})();
+
+/* ================= 2. Dossier : arguments reliés aux phrases citées ================= */
+(() => {
+  const ex = DATA.excerpt, docEl = document.getElementById("doc"), argsEl = document.getElementById("args");
+  const grid = document.getElementById("dossier-grid"), svg = document.getElementById("links");
+  const SECTOR_FR = { "Water": "eau" };
+  document.getElementById("doc-meta").textContent =
+    `secteur ${SECTOR_FR[ex.sector] || ex.sector} · approuvé en ${ex.approval_fy}`;
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const text = Object.fromEntries(ex.sentences.map(s => [s.id, s.text]));
+  let prev = null, html = "";
+  for (const s of ex.sentences) {
+    if (prev !== null && s.id !== prev + 1) html += `<div class="gap">[…]</div>`;
+    html += `<div class="sent" data-id="${s.id}"><span class="sid">S${s.id}</span>${esc(s.text)}</div>`;
+    prev = s.id;
+  }
+  docEl.innerHTML = html;
+  const crits = [...new Set(ex.arguments.map(a => a.criterion))];
+  argsEl.innerHTML = crits.map(c => {
+    const as = ex.arguments.filter(a => a.criterion === c);
+    return `<div class="crit"><div class="crit-title"><h3>${esc(as[0].label)}</h3>` +
+      `<span class="score">Juge <b>${ex.scores[c]}</b> / 10</span></div>` +
+      as.map(a => `<button type="button" class="arg" data-c="${c}" data-s="${a.stance}" data-ids="${a.ids.join(",")}">` +
+        `<span class="stance">${a.stance === "pro" ? "Pour" : "Contre"} · cite ${a.ids.map(i => "S" + i).join(", ")}</span>` +
+        `<span class="claim">${esc(a.claim)}</span>` +
+        `<span class="inline-q">${a.ids.map(i => `<span><b class="sid">S${i}</b>${esc(text[i])}</span>`).join("")}</span></button>`).join("") +
+      `</div>`;
+  }).join("");
+
+  const args = [...argsEl.querySelectorAll(".arg")], sents = [...docEl.querySelectorAll(".sent")];
+  const NS = "http://www.w3.org/2000/svg";
+  let paths = [];
+  function drawLinks() {
+    svg.replaceChildren(); paths = [];
+    if (getComputedStyle(svg).display === "none") return;
+    const g = grid.getBoundingClientRect();
+    for (const b of args) {
+      const r = b.getBoundingClientRect(), x1 = r.left - g.left - 6, y1 = r.top - g.top + 16;
+      for (const id of b.dataset.ids.split(",")) {
+        const sEl = docEl.querySelector(`.sent[data-id="${id}"]`), q = sEl.getBoundingClientRect();
+        const x0 = q.right - g.left + 6, y0 = q.top - g.top + Math.min(q.height / 2, 14);
+        const p = document.createElementNS(NS, "path"), mx = (x0 + x1) / 2;
+        p.setAttribute("d", `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`);
+        p.setAttribute("class", b.dataset.s === "contra" ? "contra" : "pro");
+        p.dataset.arg = args.indexOf(b); p.dataset.id = id;
+        svg.appendChild(p); paths.push(p);
+      }
+    }
+  }
+  function focus(i) {
+    const ids = i === null ? [] : args[i].dataset.ids.split(",");
+    args.forEach((b, k) => b.classList.toggle("on", k === i));
+    sents.forEach(s => s.classList.toggle("on", ids.includes(s.dataset.id)));
+    paths.forEach(p => p.classList.toggle("on", +p.dataset.arg === i));
+  }
+  args.forEach((b, i) => {
+    b.addEventListener("mouseenter", () => focus(i));
+    b.addEventListener("focus", () => focus(i));
+    b.addEventListener("click", () => focus(i));
+  });
+  sents.forEach(s => s.addEventListener("mouseenter", () => {
+    const i = args.findIndex(b => b.dataset.ids.split(",").includes(s.dataset.id)); if (i >= 0) focus(i);
+  }));
+  drawLinks(); focus(0);
+  // À l'arrivée dans la vue : les traits se dessinent un argument après l'autre (chaque argument → ses sources).
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting || REDUCED) return;
+    io.disconnect();
+    paths.forEach(p => {
+      const L = p.getTotalLength(), k = +p.dataset.arg;
+      p.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }],
+        { duration: 650, delay: 250 + k * 260, easing: "ease-out", fill: "backwards" });
+    });
+    args.forEach((_, k) => setTimeout(() => focus(k), 250 + k * 260));
+    setTimeout(() => focus(0), 250 + args.length * 260 + 500);
+  }, { threshold: 0.35 });
+  io.observe(grid);
+  let rw = 0;
+  window.addEventListener("resize", () => { if (grid.clientWidth !== rw) { rw = grid.clientWidth; drawLinks(); focus(0); } });
+  document.fonts && document.fonts.ready.then(() => { drawLinks(); focus(0); });
+
+  const okWord = ex.failure ? "en échec" : "satisfaisant";
+  document.getElementById("reveal").innerHTML = fr(
+    `<strong>Ce que la note ne dit pas.</strong> Ce projet a été jugé ${okWord} par l'IEG une fois terminé. ` +
+    `Mais sur les 300 projets de test du comité, les cinq notes du Juge ne repèrent pas les échecs : ` +
+    `AUC-PR <span class="num">0,200 [0,152 ; 0,272]</span>, contre <span class="num">0,213</span> pour le hasard sur ce même échantillon. ` +
+    `Les agents justifient bien ; ils ne prévoient pas.`);
 })();
 </script>
 </body>
