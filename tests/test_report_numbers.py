@@ -233,3 +233,22 @@ def test_roc_table_in_report_and_resume():
         content = path.read_text(encoding="utf-8")
         for d in rows:
             assert fr_ci(d) in content, f"{fr_ci(d)} absent de {path.name}"
+
+
+def test_report_has_required_course_sections():
+    """Le rapport contient les sections exigées par le cours, avec ces titres, et des références."""
+    import re as _re
+
+    heads = _re.findall(r"^## \d+\. (.+)$", MD.read_text(encoding="utf-8"), _re.M)
+    for word in ("Contexte", "Problématique et objectifs", "Fondements théoriques",
+                 "Méthodologie", "Résultats", "Discussion", "Références"):  # fmt: skip
+        assert any(h.startswith(word) for h in heads), word
+    text = MD.read_text(encoding="utf-8")
+    theory = text.split("## 3. Fondements théoriques", 1)[1].split("\n## 4.", 1)[0]
+    for topic in ("débat", "TF-IDF", "régression logistique", "Gradient boosting",
+                  "Platt", "AUC-PR", "AUC-ROC", "bootstrap", "CP-SAT", "OCDE-CAD"):  # fmt: skip
+        assert topic in theory, topic
+    refs = text.split("## 17. Références", 1)[1].split("\n## 18.", 1)[0]
+    cited = {int(n) for grp in _re.findall(r"\[(\d+(?:, \d+)*)\]", theory) for n in grp.split(", ")}
+    listed = {int(n) for n in _re.findall(r"^(\d+)\. ", refs, _re.M)}
+    assert cited and cited <= listed, cited - listed

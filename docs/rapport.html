@@ -79,7 +79,7 @@ figure + p em, figure + p { color:var(--ink2); }
 <nav class="toc" aria-label="Sommaire">
 <div class="brand">InvestAgents</div>
 <div class="sub">Rapport final · sujet n°10</div>
-<a href="#s-0">0. Résumé en une page</a><a href="#s-1">1. Contexte et question de recherche</a><a href="#s-2">2. Données</a><a href="#s-3">3. Anti-fuite</a><a href="#s-4">4. Protocole d&#x27;évaluation</a><a href="#s-5">5. Modèles ML</a><a href="#s-6">6. Agents juges (bloc C)</a><a href="#s-7">7. Agents extracteurs (bloc D)</a><a href="#s-8">8. Ce qui prédit vraiment l&#x27;échec : la part du pays (bloc E)</a><a href="#s-9">9. Décision multicritère et sélection</a><a href="#s-10">10. Métriques finales</a><a href="#s-11">11. Ce que les agents apportent / n&#x27;apportent pas</a><a href="#s-12">12. Limites</a><a href="#s-13">13. Reproductibilité</a><a href="#s-14">14. Attributions et usage de l&#x27;IA</a><a href="#s-15">15. Glossaire</a>
+<a href="#s-0">0. Résumé en une page</a><a href="#s-1">1. Contexte</a><a href="#s-2">2. Problématique et objectifs</a><a href="#s-3">3. Fondements théoriques</a><a href="#s-4">4. Méthodologie : données</a><a href="#s-5">5. Méthodologie : anti-fuite</a><a href="#s-6">6. Méthodologie : protocole d&#x27;évaluation</a><a href="#s-7">7. Résultats : modèles ML</a><a href="#s-8">8. Résultats : agents juges (bloc C)</a><a href="#s-9">9. Résultats : agents extracteurs (bloc D)</a><a href="#s-10">10. Résultats : ce qui prédit vraiment l&#x27;échec, la part du pays (bloc E)</a><a href="#s-11">11. Résultats : décision multicritère et sélection</a><a href="#s-12">12. Résultats : métriques finales</a><a href="#s-13">13. Discussion : ce que les agents apportent / n&#x27;apportent pas</a><a href="#s-14">14. Discussion : limites</a><a href="#s-15">15. Reproductibilité</a><a href="#s-16">16. Attributions et usage de l&#x27;IA</a><a href="#s-17">17. Références</a><a href="#s-18">18. Glossaire</a>
 <div class="links"><a href="index.html">← Vitrine du projet</a>
 <a href="https://github.com/frikaya12/investagents">Code sur GitHub</a></div>
 </nav>
@@ -93,7 +93,7 @@ ingénieure, data science / IA). Novembre 2026.</em></p>
 <code>uv run python -m investagents.report.build</code> à partir des fichiers de résultats du dépôt : aucun
 chiffre n'est tapé à la main, et un test automatique vérifie que chaque chiffre correspond aux JSON
 de résultats.</em></p>
-<div class="sommaire" id="sommaire"><strong>Sommaire</strong><ol start="0"><li><a href="#s-0">Résumé en une page</a></li><li><a href="#s-1">Contexte et question de recherche</a></li><li><a href="#s-2">Données</a></li><li><a href="#s-3">Anti-fuite</a></li><li><a href="#s-4">Protocole d&#x27;évaluation</a></li><li><a href="#s-5">Modèles ML</a></li><li><a href="#s-6">Agents juges (bloc C)</a></li><li><a href="#s-7">Agents extracteurs (bloc D)</a></li><li><a href="#s-8">Ce qui prédit vraiment l&#x27;échec : la part du pays (bloc E)</a></li><li><a href="#s-9">Décision multicritère et sélection</a></li><li><a href="#s-10">Métriques finales</a></li><li><a href="#s-11">Ce que les agents apportent / n&#x27;apportent pas</a></li><li><a href="#s-12">Limites</a></li><li><a href="#s-13">Reproductibilité</a></li><li><a href="#s-14">Attributions et usage de l&#x27;IA</a></li><li><a href="#s-15">Glossaire</a></li></ol></div><h2 id="s-0">0. Résumé en une page</h2>
+<div class="sommaire" id="sommaire"><strong>Sommaire</strong><ol start="0"><li><a href="#s-0">Résumé en une page</a></li><li><a href="#s-1">Contexte</a></li><li><a href="#s-2">Problématique et objectifs</a></li><li><a href="#s-3">Fondements théoriques</a></li><li><a href="#s-4">Méthodologie : données</a></li><li><a href="#s-5">Méthodologie : anti-fuite</a></li><li><a href="#s-6">Méthodologie : protocole d&#x27;évaluation</a></li><li><a href="#s-7">Résultats : modèles ML</a></li><li><a href="#s-8">Résultats : agents juges (bloc C)</a></li><li><a href="#s-9">Résultats : agents extracteurs (bloc D)</a></li><li><a href="#s-10">Résultats : ce qui prédit vraiment l&#x27;échec, la part du pays (bloc E)</a></li><li><a href="#s-11">Résultats : décision multicritère et sélection</a></li><li><a href="#s-12">Résultats : métriques finales</a></li><li><a href="#s-13">Discussion : ce que les agents apportent / n&#x27;apportent pas</a></li><li><a href="#s-14">Discussion : limites</a></li><li><a href="#s-15">Reproductibilité</a></li><li><a href="#s-16">Attributions et usage de l&#x27;IA</a></li><li><a href="#s-17">Références</a></li><li><a href="#s-18">Glossaire</a></li></ol></div><h2 id="s-0">0. Résumé en une page</h2>
 <blockquote>
 <p><strong>En simple.</strong> La Banque mondiale finance des milliers de projets ; 26,8 % des projets de notre
 recensement sont jugés en échec une fois terminés. Nous avons demandé à des agents d'IA de lire le dossier écrit <em>avant</em>
@@ -137,12 +137,28 @@ de mémoire.</li>
 vérifiées et extraient des facteurs de risque lisibles et prédictifs, mais n'ajoutent rien au texte
 complet.</em> Le résultat principal est donc <strong>négatif</strong> pour la question de recherche, et
 <strong>positif</strong> pour l'explication des décisions.</p>
-<h2 id="s-1">1. Contexte et question de recherche</h2>
+<h2 id="s-1">1. Contexte</h2>
 <blockquote>
 <p><strong>En simple.</strong> Choisir des projets à financer, c'est décider sous incertitude, avec plusieurs
 critères et un budget. Le sujet demande si des agents d'IA peuvent aider à <em>évaluer</em> les projets
 puis à les <em>sélectionner</em>. Nous avons pris de vrais projets dont on connaît la fin pour pouvoir
 vérifier.</p>
+</blockquote>
+<p><strong>En technique.</strong> La Banque mondiale finance chaque année des centaines de projets de
+développement (infrastructures, éducation, santé, réformes). Chaque projet est décrit, avant son
+approbation, par un dossier d'évaluation (PAD, SAR). Une fois le projet clos, l'évaluation
+indépendante de la Banque (IEG) lui attribue une note de résultat, de « très satisfaisant » à
+« très insatisfaisant » ; 26,8 % des projets de notre recensement sont jugés en échec.
+Ces notes publiques (CC BY 4.0) permettent ce que la plupart des travaux sur les agents d'IA ne
+permettent pas : <strong>vérifier</strong>, sur des issues réelles, si le jugement des agents porté au moment
+de la décision aurait été le bon. Les modèles de langage (LLM) savent lire et argumenter sur de
+longs documents ; la question est de savoir si cela aide à décider mieux qu'un modèle de machine
+learning classique, et à quel prix en transparence et en coût.</p>
+<h2 id="s-2">2. Problématique et objectifs</h2>
+<blockquote>
+<p><strong>En simple.</strong> Le comité d'agents fait-il mieux qu'un modèle classique pour repérer les projets
+qui échoueront, et ses notes ajoutent-elles quelque chose ? Nous voulons évaluer, sélectionner
+sous budget, et expliquer chaque décision.</p>
 </blockquote>
 <p><strong>En technique.</strong> Le sujet se décompose mot par mot :</p>
 <table>
@@ -155,34 +171,82 @@ vérifier.</p>
 <tbody>
 <tr>
 <td><strong>IA agentique</strong></td>
-<td>Un comité de <a class="gl" id="ref-g-llm" href="#g-llm">LLM</a> à rôles (avocat Pour, avocat Contre, critique, Juge) orchestré par <a class="gl" id="ref-g-langgraph" href="#g-langgraph">LangGraph</a>, et des agents extracteurs de facteurs (sections 6 et 7).</td>
+<td>Un comité de <a class="gl" id="ref-g-llm" href="#g-llm">LLM</a> à rôles (avocat Pour, avocat Contre, critique, Juge) orchestré par <a class="gl" id="ref-g-langgraph" href="#g-langgraph">LangGraph</a>, et des agents extracteurs de facteurs (sections 8 et 9).</td>
 </tr>
 <tr>
 <td><strong>Décision d'investissement</strong></td>
-<td>Choisir quels projets financer sous un budget fixé (section 9).</td>
+<td>Choisir quels projets financer sous un budget fixé (section 11).</td>
 </tr>
 <tr>
 <td><strong>Multicritère</strong></td>
-<td>5 critères inspirés des <a class="gl" id="ref-g-criteres-ocde-cad" href="#g-criteres-ocde-cad">critères OCDE-CAD</a> : pertinence, efficience économique, faisabilité, risque, impact et durabilité ; combinés avec la probabilité de réussite par la <a class="gl" id="ref-g-frontiere" href="#g-frontiere">frontière α</a> (section 9).</td>
+<td>5 critères inspirés des <a class="gl" id="ref-g-criteres-ocde-cad" href="#g-criteres-ocde-cad">critères OCDE-CAD</a> : pertinence, efficience économique, faisabilité, risque, impact et durabilité ; combinés avec la probabilité de réussite par la <a class="gl" id="ref-g-frontiere" href="#g-frontiere">frontière α</a> (section 11).</td>
 </tr>
 <tr>
 <td><strong>Évaluation</strong></td>
-<td>Prédire, avant l'approbation, si un projet sera en échec selon l'IEG (sections 5 à 8).</td>
+<td>Prédire, avant l'approbation, si un projet sera en échec selon l'IEG (sections 7 à 10).</td>
 </tr>
 <tr>
 <td><strong>Sélection</strong></td>
-<td>Sac à dos exact sous budget avec plafond par pays, comparé au hasard (section 9).</td>
+<td>Sac à dos exact sous budget avec plafond par pays, comparé au hasard (section 11).</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Question de recherche.</strong> Le comité d'agents classe-t-il les projets mieux qu'un gradient boosting
-sur variables structurées ou qu'un modèle de texte simple ? Ses notes apportent-elles une
-information en plus ? Vérité terrain : la note de résultat de l'IEG, binarisée en <em>succès</em>
-(HS, S, MS) contre <em>échec</em> (MU, U, HU).</p>
+<p><strong>Problématique (question de recherche).</strong> Le comité d'agents classe-t-il les projets mieux qu'un
+gradient boosting sur variables structurées ou qu'un modèle de texte simple ? Ses notes apportent-
+elles une information en plus ? Vérité terrain : la note de résultat de l'IEG, binarisée en
+<em>succès</em> (HS, S, MS) contre <em>échec</em> (MU, U, HU).</p>
+<p><strong>Objectifs.</strong></p>
+<ol>
+<li><strong>Évaluer</strong> : prédire, avec les seules informations disponibles avant l'approbation, le risque
+d'échec de chaque projet, et le mesurer honnêtement (découpage temporel, coffre-fort).</li>
+<li><strong>Sélectionner</strong> : choisir un portefeuille sous budget, en combinant la probabilité de réussite
+et les cinq critères du comité, et comparer ce choix au hasard.</li>
+<li><strong>Expliquer</strong> : justifier chaque note et chaque facteur par des phrases du dossier, vérifiées
+automatiquement.</li>
+<li><strong>Mesurer l'apport des agents</strong> : comparer, sur les mêmes projets, les modèles avec et sans les
+sorties des agents (écarts appariés).</li>
+</ol>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 120" width="760" height="120" role="img" aria-label="Pipeline InvestAgents" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><title>Pipeline InvestAgents</title><rect width="760" height="120" fill="#fcfcfb"/><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#52514e"/></marker></defs><rect x="10" y="30" width="124" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="72.0" y="50.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Données</text><text x="72.0" y="68.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">IEG + dossiers ex ante</text><rect x="162" y="30" width="124" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="224.0" y="50.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Anti-fuite</text><text x="224.0" y="68.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">dates, masquage</text><line x1="136" y1="58" x2="159" y2="58" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><rect x="314" y="30" width="124" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="376.0" y="50.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">ML</text><text x="376.0" y="68.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">M1, M1-texte</text><line x1="288" y1="58" x2="311" y2="58" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><rect x="466" y="30" width="124" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="528.0" y="50.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Agents</text><text x="528.0" y="68.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">juges + extracteurs</text><line x1="440" y1="58" x2="463" y2="58" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><rect x="618" y="30" width="124" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="680.0" y="50.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Sélection</text><text x="680.0" y="68.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">sac à dos, budget</text><line x1="592" y1="58" x2="615" y2="58" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><text x="380.0" y="108.0" font-size="11.5" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">Vérité terrain : note IEG (échec = MU/U/HU) · 8 260 projets avec dossier exploitable</text></svg></figure>
 <p><em>Ce qu'il faut retenir : chaque étape alimente la suivante, et la vérité terrain (la note IEG)
 n'est jamais montrée aux agents ni aux modèles avant l'évaluation.</em></p>
-<h2 id="s-2">2. Données</h2>
+<h2 id="s-3">3. Fondements théoriques</h2>
+<blockquote>
+<p><strong>En simple.</strong> Le projet assemble des outils connus : des agents de langage qui débattent, des
+modèles de machine learning classiques, une correction des probabilités, des mesures de qualité
+adaptées aux événements rares, et un optimiseur exact pour choisir sous budget.</p>
+</blockquote>
+<p><strong>En technique.</strong></p>
+<p><strong>3.1 Agents LLM et débat multi-agents.</strong> Un <a class="gl" id="ref-g-agent-1" href="#g-agent">agent</a> est ici un <a class="gl" id="ref-g-llm-1" href="#g-llm">LLM</a> auquel on donne un rôle,
+des outils et une sortie structurée [5]. Le débat entre agents (un avocat Pour, un avocat Contre,
+un juge) vise à obtenir de meilleures réponses en forçant la confrontation d'arguments : l'idée
+remonte au « débat » comme mécanisme de supervision [1] et a été montrée utile pour la justesse
+des réponses de LLM [2, 3]. Le rôle de juge confié à un LLM a ses biais connus (préférence pour la
+première réponse, pour la longueur) [4] : d'où notre grille à ancres et la vérification des
+citations par Python. Notre comité adapte les prompts de DIALECTIC (licence MIT) [6].</p>
+<p><strong>3.2 TF-IDF et régression logistique.</strong> Le <a class="gl" id="ref-g-tf-idf-1" href="#g-tf-idf">TF-IDF</a> pondère chaque mot par sa fréquence dans le
+document et sa rareté dans le corpus [7, 8] ; la <a class="gl" id="ref-g-regression-logistique-1" href="#g-regression-logistique">régression logistique</a> apprend un poids par mot
+et donne une probabilité, avec une pénalité (paramètre C) qui limite le sur-apprentissage [9].</p>
+<p><strong>3.3 Gradient boosting.</strong> Le <a class="gl" id="ref-g-gradient-boosting-1" href="#g-gradient-boosting">gradient boosting</a> ajoute des arbres de décision courts, chacun
+corrigeant les erreurs des précédents [10] ; l'implémentation par histogrammes de scikit-learn
+suit LightGBM [11].</p>
+<p><strong>3.4 Calibration de Platt.</strong> Une probabilité est « calibrée » si, parmi les projets annoncés à
+20 % de risque, environ 20 % échouent. La <a class="gl" id="ref-g-calibration-de-platt" href="#g-calibration-de-platt">calibration de Platt</a> ajuste une régression logistique
+sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> mesure
+l'écart restant [14].</p>
+<p><strong>3.5 AUC-PR, AUC-ROC et bootstrap.</strong> L'<a class="gl" id="ref-g-auc-roc" href="#g-auc-roc">AUC-ROC</a> mesure la probabilité qu'un projet en échec soit
+classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'<a class="gl" id="ref-g-auc-pr-1" href="#g-auc-pr">AUC-PR</a> résume la précision parmi
+les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
+vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
+<a class="gl" id="ref-g-ecart-apparie" href="#g-ecart-apparie">écarts appariés</a> sont obtenus par <a class="gl" id="ref-g-intervalle-de-confiance-bootstrap" href="#g-intervalle-de-confiance-bootstrap">bootstrap</a> :
+on rééchantillonne les projets avec remise [18].</p>
+<p><strong>3.6 Sac à dos et CP-SAT.</strong> Choisir des projets de coûts différents sous un budget est un
+problème de <a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">sac à dos</a> [19] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [20], avec un plafond par pays.</p>
+<p><strong>3.7 Critères OCDE-CAD.</strong> Les <a class="gl" id="ref-g-criteres-ocde-cad-1" href="#g-criteres-ocde-cad">critères OCDE-CAD</a> (pertinence, cohérence, efficacité, efficience,
+impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
+risque, impact et durabilité.</p>
+<h2 id="s-4">4. Méthodologie : données</h2>
 <blockquote>
 <p><strong>En simple.</strong> Pour chaque projet, nous avons la note finale de l'évaluateur indépendant de la
 Banque mondiale, et le dossier écrit avant le financement. Nous cherchons à prédire les échecs,
@@ -206,7 +270,7 @@ pour le test.</li>
 en validation, 22 % au test, 17,6 % sur le coffre-fort. C'est un
 <a class="gl" id="ref-g-decalage-de-domaine" href="#g-decalage-de-domaine">décalage de domaine</a>, corrigé par recalibration sur la validation.</li>
 </ul>
-<h2 id="s-3">3. Anti-fuite</h2>
+<h2 id="s-5">5. Méthodologie : anti-fuite</h2>
 <blockquote>
 <p><strong>En simple.</strong> Un modèle qui « voit l'avenir » a des scores trop beaux et inutiles. Nous avons
 donc interdit tout document écrit après l'approbation, masqué les noms des projets, et vérifié que
@@ -228,7 +292,7 @@ agents. Le texte des documents est traité comme une donnée, jamais comme une i
 demande au LLM s'il reconnaît le projet : 0 / 50 projet reconnu, 0 / 50
 note IEG proposée.</li>
 </ol>
-<h2 id="s-4">4. Protocole d&#x27;évaluation</h2>
+<h2 id="s-6">6. Méthodologie : protocole d&#x27;évaluation</h2>
 <blockquote>
 <p><strong>En simple.</strong> On règle les modèles sur une période, on les note une seule fois sur une période
 plus récente, et un dernier paquet de projets reste sous clé jusqu'à la fin. Chaque règle a été
@@ -241,8 +305,8 @@ enregistrée dans git <em>avant</em> de voir les résultats : les identifiants d
 <li><strong>Validation pour régler</strong> : tous les hyperparamètres, l'objectif de sélection et les choix de
 codage sont faits sur la validation, souvent par <a class="gl" id="ref-g-validation-croisee" href="#g-validation-croisee">validation croisée</a>.</li>
 <li><strong>Test une seule fois</strong> : chaque modèle est figé (fichier <code>*_frozen.json</code> commité), puis évalué
-une fois sur le test, avec <a class="gl" id="ref-g-intervalle-de-confiance-bootstrap" href="#g-intervalle-de-confiance-bootstrap">IC bootstrap</a> à 95 % et
-<a class="gl" id="ref-g-ecart-apparie" href="#g-ecart-apparie">écarts appariés</a>.</li>
+une fois sur le test, avec <a class="gl" id="ref-g-intervalle-de-confiance-bootstrap-1" href="#g-intervalle-de-confiance-bootstrap">IC bootstrap</a> à 95 % et
+<a class="gl" id="ref-g-ecart-apparie-1" href="#g-ecart-apparie">écarts appariés</a>.</li>
 <li><strong>Coffre-fort</strong> : projets évalués par l'IEG en exercice ≥ 2025, ouverts une seule fois à la fin.</li>
 </ul>
 <p><strong>Preuves dans l'historique git</strong> (règle commitée → résultat commité) :</p>
@@ -314,7 +378,7 @@ une fois sur le test, avec <a class="gl" id="ref-g-intervalle-de-confiance-boots
 </table>
 <p>Deux lignes ont la règle et le résultat dans le même commit (objectif, bloc B) : le script
 enchaîne le choix sur la validation puis l'évaluation unique, sans retour en arrière possible.</p>
-<h2 id="s-5">5. Modèles ML</h2>
+<h2 id="s-7">7. Résultats : modèles ML</h2>
 <blockquote>
 <p><strong>En simple.</strong> M0 répond toujours « taux moyen d'échec » : c'est le plancher. M1 utilise des
 chiffres sur le projet et le pays. M1-texte lit les mots du dossier. Une petite correction finale
@@ -323,11 +387,11 @@ rend leurs probabilités honnêtes.</p>
 <p><strong>En technique.</strong></p>
 <ul>
 <li><strong>M0</strong> : prédit le <a class="gl" id="ref-g-taux-de-base" href="#g-taux-de-base">taux de base</a> pour tous les projets (AUC-PR = taux de base).</li>
-<li><strong>M1</strong> : <a class="gl" id="ref-g-gradient-boosting-1" href="#g-gradient-boosting">gradient boosting</a> (<code>HistGradientBoostingClassifier</code>) sur variables structurées ex
+<li><strong>M1</strong> : <a class="gl" id="ref-g-gradient-boosting-2" href="#g-gradient-boosting">gradient boosting</a> (<code>HistGradientBoostingClassifier</code>) sur variables structurées ex
 ante (jeu <code>base+wdi</code>). AUC-PR 0,307 en validation ; au test,
 0,247 [0,216 ; 0,286] contre 0,217 pour M0 ; écart apparié +0,030 [0,009 ; 0,060] ;
-<a class="gl" id="ref-g-test-de-permutation" href="#g-test-de-permutation">test de permutation</a> : p = 0,015. <a class="gl" id="ref-g-auc-roc" href="#g-auc-roc">AUC-ROC</a> 0,567 [0,529 ; 0,603].</li>
-<li><strong>M1-texte</strong> : <a class="gl" id="ref-g-tf-idf-1" href="#g-tf-idf">TF-IDF</a> du dossier complet + <a class="gl" id="ref-g-regression-logistique-1" href="#g-regression-logistique">régression logistique</a> (C = 1, réglé sur la
+<a class="gl" id="ref-g-test-de-permutation" href="#g-test-de-permutation">test de permutation</a> : p = 0,015. <a class="gl" id="ref-g-auc-roc-1" href="#g-auc-roc">AUC-ROC</a> 0,567 [0,529 ; 0,603].</li>
+<li><strong>M1-texte</strong> : <a class="gl" id="ref-g-tf-idf-2" href="#g-tf-idf">TF-IDF</a> du dossier complet + <a class="gl" id="ref-g-regression-logistique-2" href="#g-regression-logistique">régression logistique</a> (C = 1, réglé sur la
 validation, AUC-PR 0,355). Au test (projets avec texte, n = 755) :
 0,297 [0,245 ; 0,369] contre 0,259 [0,213 ; 0,320] pour M1 sur les mêmes projets et 0,216
 pour le hasard. Écart M1-texte − M1 : +0,039 [0,003 ; 0,082]. Fort
@@ -336,11 +400,11 @@ régularisation.</li>
 <li><strong>Le pays revient par le texte.</strong> Les mots les plus influents sont souvent des noms de pays. Sur
 la validation, masquer les lieux ne coûte qu'environ 0,01 d'AUC-PR : l'essentiel du signal ne
 vient pas de l'identité du pays.</li>
-<li><strong><a class="gl" id="ref-g-calibration-de-platt" href="#g-calibration-de-platt">Calibration de Platt</a></strong> apprise sur la validation seulement :
-<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> 0,045 → 0,023, <a class="gl" id="ref-g-brier" href="#g-brier">Brier</a> 0,168 → 0,166. Elle
+<li><strong><a class="gl" id="ref-g-calibration-de-platt-1" href="#g-calibration-de-platt">Calibration de Platt</a></strong> apprise sur la validation seulement :
+<a class="gl" id="ref-g-ece-1" href="#g-ece">ECE</a> 0,045 → 0,023, <a class="gl" id="ref-g-brier" href="#g-brier">Brier</a> 0,168 → 0,166. Elle
 corrige la dérive avant la sélection sous budget.</li>
 </ul>
-<h2 id="s-6">6. Agents juges (bloc C)</h2>
+<h2 id="s-8">8. Résultats : agents juges (bloc C)</h2>
 <blockquote>
 <p><strong>En simple.</strong> Pour chaque projet, deux agents plaident Pour et Contre sur 5 critères en citant
 des phrases du dossier ; un critique juge leurs arguments ; ils se corrigent ; un Juge note.
@@ -348,7 +412,7 @@ Python vérifie que chaque phrase citée existe. Le comité est fiable et transp
 ne prédisent pas l'échec.</p>
 </blockquote>
 <p><strong>En technique.</strong> Graphe <a class="gl" id="ref-g-langgraph-1" href="#g-langgraph">LangGraph</a>, sorties JSON validées par Pydantic, prompts adaptés de
-DIALECTIC (licence MIT), <a class="gl" id="ref-g-llm-1" href="#g-llm">LLM</a> Qwen2.5 7B via Ollama, sur 2 GPU T4 gratuits (Kaggle), 0 €, aucune API payante.</p>
+DIALECTIC (licence MIT), <a class="gl" id="ref-g-llm-2" href="#g-llm">LLM</a> Qwen2.5 7B via Ollama, sur 2 GPU T4 gratuits (Kaggle), 0 €, aucune API payante.</p>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="Architecture du comité d&#x27;agents juges" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><title>Architecture du comité d&#x27;agents juges</title><rect width="760" height="250" fill="#fcfcfb"/><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#52514e"/></marker></defs><rect x="10" y="20" width="150" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="85.0" y="40.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Dossier ex ante</text><text x="85.0" y="58.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">masqué, daté avant</text><rect x="200" y="20" width="150" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="275.0" y="40.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Phrases clés</text><text x="275.0" y="58.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">numérotées [S1]…[Sn]</text><rect x="390" y="10" width="170" height="36" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="475.0" y="28.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Avocat Pour</text><rect x="390" y="54" width="170" height="36" rx="8" fill="#fdeee7" stroke="#eb6834" stroke-width="1.5"/><text x="475.0" y="72.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Avocat Contre</text><rect x="600" y="20" width="150" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="675.0" y="40.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Critique</text><text x="675.0" y="58.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">fort / faible / non étayé</text><rect x="600" y="130" width="150" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="675.0" y="150.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Raffinement</text><text x="675.0" y="168.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">1 tour de réécriture</text><rect x="390" y="130" width="170" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="475.0" y="150.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Juge</text><text x="475.0" y="168.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">5 critères, grille à ancres</text><rect x="200" y="130" width="150" height="56" rx="8" fill="#eef7f2" stroke="#1baf7a" stroke-width="1.5"/><text x="275.0" y="150.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Vérification</text><text x="275.0" y="168.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">citations en Python</text><rect x="10" y="130" width="150" height="56" rx="8" fill="#e8f0fb" stroke="#2a78d6" stroke-width="1.5"/><text x="85.0" y="150.0" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600" dominant-baseline="middle">Notes + arguments</text><text x="85.0" y="168.0" font-size="10.5" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">sourcés, JSON validé</text><line x1="160" y1="48" x2="197" y2="48" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="350" y1="40" x2="387" y2="28" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="350" y1="56" x2="387" y2="72" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="560" y1="28" x2="597" y2="40" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="560" y1="72" x2="597" y2="58" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="675" y1="76" x2="675" y2="127" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="600" y1="158" x2="563" y2="158" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="390" y1="158" x2="353" y2="158" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><line x1="200" y1="158" x2="163" y2="158" stroke="#52514e" stroke-width="1.5" marker-end="url(#arr)"/><text x="380.0" y="222.0" font-size="11.5" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">Pour chacun des 5 critères : pertinence, efficience économique, faisabilité, risque, impact et durabilité</text></svg></figure>
 <p><em>Ce qu'il faut retenir : chaque note du Juge s'appuie sur des arguments qui citent le dossier par
 numéros de phrases, et Python vérifie les citations ; aucun chiffre ne vient du LLM.</em></p>
@@ -369,7 +433,7 @@ validation, l'AUC-ROC de chaque critère va de 0,42 à 0,53.</li>
 M7 − texte +0,027 [−0,059 ; 0,112] ; la validation croisée annonçait l'inverse (0,345 contre
 0,366 pour le texte seul).</li>
 </ul>
-<h2 id="s-7">7. Agents extracteurs (bloc D)</h2>
+<h2 id="s-9">9. Résultats : agents extracteurs (bloc D)</h2>
 <blockquote>
 <p><strong>En simple.</strong> Un autre agent lit le dossier et répond à 19 questions factuelles (combien de
 composantes ? une réinstallation de populations est-elle prévue ? l'agence a-t-elle une capacité
@@ -407,7 +471,7 @@ croisée : M5 0,248, M6 0,327, texte seul 0,337.</li>
 populations, le nombre de cofinanceurs, une deuxième phase, la catégorie environnementale A et une
 agence à capacité faible ; les poids sont petits (forte régularisation) et se lisent comme des
 tendances, pas comme des effets causaux.</em></p>
-<h2 id="s-8">8. Ce qui prédit vraiment l&#x27;échec : la part du pays (bloc E)</h2>
+<h2 id="s-10">10. Résultats : ce qui prédit vraiment l&#x27;échec, la part du pays (bloc E)</h2>
 <blockquote>
 <p><strong>En simple.</strong> Les mots qui pèsent le plus dans le modèle de texte sont souvent des noms de
 pays. Le modèle prédit-il l'échec parce qu'il reconnaît le pays ? Nous avons retiré tous les
@@ -469,7 +533,7 @@ l'information géographique.</li>
 <li>Les facteurs extraits, pris un par un sur la validation, ont des effets de quelques points avec
 des intervalles larges ; c'est leur combinaison (M5) qui porte un signal faible.</li>
 </ul>
-<h2 id="s-9">9. Décision multicritère et sélection</h2>
+<h2 id="s-11">11. Résultats : décision multicritère et sélection</h2>
 <blockquote>
 <p><strong>En simple.</strong> Avec un budget limité, on choisit le panier de projets qui maximise les chances de
 réussite pondérées par leur coût. On peut aussi donner du poids aux notes du comité : un curseur
@@ -477,7 +541,7 @@ réussite pondérées par leur coût. On peut aussi donner du poids aux notes du
 </blockquote>
 <p><strong>En technique.</strong></p>
 <ul>
-<li><strong><a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">Sac à dos</a></strong> exact (OR-Tools CP-SAT), une sélection par cohorte annuelle,
+<li><strong><a class="gl" id="ref-g-sac-a-dos-cp-sat-2" href="#g-sac-a-dos-cp-sat">Sac à dos</a></strong> exact (OR-Tools CP-SAT), une sélection par cohorte annuelle,
 au plus 25 % du budget par pays. <strong>Objectif figé : maximiser Σ p × coût</strong>, choisi sur la
 validation. L'objectif initial Σ p ne battait pas le hasard (76,0 % de projets
 réussis à 25 % du budget, p = 0,698).</li>
@@ -512,7 +576,7 @@ permet sur les projets de validation.</li>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="Frontière α : réussite contre note d&#x27;impact" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><title>Frontière α : réussite contre note d&#x27;impact</title><rect width="760" height="380" fill="#fcfcfb"/><line x1="70.0" x2="70.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="70.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">6,2</text><line x1="150.0" x2="150.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="150.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">6,4</text><line x1="230.0" x2="230.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="230.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">6,6</text><line x1="310.0" x2="310.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="310.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">6,8</text><line x1="390.0" x2="390.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="390.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">7,0</text><line x1="470.0" x2="470.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="470.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">7,2</text><line x1="550.0" x2="550.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="550.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">7,4</text><line x1="630.0" x2="630.0" y1="30" y2="320" stroke="#e7e6e1"/><text x="630.0" y="334.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">7,6</text><line x1="70" x2="630" y1="320.0" y2="320.0" stroke="#e7e6e1"/><text x="62.0" y="320.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">70 %</text><line x1="70" x2="630" y1="262.0" y2="262.0" stroke="#e7e6e1"/><text x="62.0" y="262.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">75 %</text><line x1="70" x2="630" y1="204.0" y2="204.0" stroke="#e7e6e1"/><text x="62.0" y="204.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">80 %</text><line x1="70" x2="630" y1="146.0" y2="146.0" stroke="#e7e6e1"/><text x="62.0" y="146.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">85 %</text><line x1="70" x2="630" y1="88.0" y2="88.0" stroke="#e7e6e1"/><text x="62.0" y="88.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">90 %</text><line x1="70" x2="630" y1="30.0" y2="30.0" stroke="#e7e6e1"/><text x="62.0" y="30.0" font-size="11" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">95 %</text><text x="350.0" y="362.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">Note moyenne « impact et durabilité » du portefeuille (Juge, sur 10)</text><text x="70.0" y="12.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="400" dominant-baseline="middle">Part de projets réussis (issue IEG)</text><polyline points="130.8,70.0 287.3,144.4 424.1,170.0 604.6,226.6 590.0,220.6" fill="none" stroke="#2a78d6" stroke-width="2"/><circle cx="130.8" cy="70.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>validation, α = 1,00 : 91,5 % de réussite, impact 6,35</title></circle><text x="137.8" y="60.0" font-size="10" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">α=1</text><circle cx="287.3" cy="144.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>validation, α = 0,75 : 85,1 % de réussite, impact 6,74</title></circle><text x="294.3" y="134.4" font-size="10" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">α=0,75</text><circle cx="424.1" cy="170.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>validation, α = 0,50 : 82,9 % de réussite, impact 7,09</title></circle><text x="431.1" y="160.0" font-size="10" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">α=0,5</text><circle cx="604.6" cy="226.6" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>validation, α = 0,25 : 78,0 % de réussite, impact 7,54</title></circle><text x="611.6" y="216.6" font-size="10" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">α=0,25</text><circle cx="590.0" cy="220.6" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>validation, α = 0,00 : 78,6 % de réussite, impact 7,50</title></circle><text x="597.0" y="210.6" font-size="10" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">α=0</text><path d="M182.63797064414592,234.28293718399178L192.63797064414592,244.28293718399178M182.63797064414592,244.28293718399178L192.63797064414592,234.28293718399178" stroke="#2a78d6" stroke-width="2"><title>hasard (validation) : 77,0 %, impact 6,49</title></path><text x="640.0" y="70.0" font-size="12" fill="#2a78d6" text-anchor="start" font-weight="600" dominant-baseline="middle">● validation</text><polyline points="251.9,206.8 331.6,180.5 451.2,163.1 524.8,211.6 553.3,220.6" fill="none" stroke="#eb6834" stroke-width="2"/><circle cx="251.9" cy="206.8" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>test, α = 1,00 : 79,8 % de réussite, impact 6,65</title></circle><text x="244.9" y="219.8" font-size="10" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">α=1</text><circle cx="331.6" cy="180.5" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>test, α = 0,75 : 82,0 % de réussite, impact 6,85</title></circle><text x="324.6" y="193.5" font-size="10" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">α=0,75</text><circle cx="451.2" cy="163.1" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>test, α = 0,50 : 83,5 % de réussite, impact 7,15</title></circle><text x="444.2" y="176.1" font-size="10" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">α=0,5</text><circle cx="524.8" cy="211.6" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>test, α = 0,25 : 79,3 % de réussite, impact 7,34</title></circle><text x="517.8" y="224.6" font-size="10" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">α=0,25</text><circle cx="553.3" cy="220.6" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>test, α = 0,00 : 78,6 % de réussite, impact 7,41</title></circle><text x="546.3" y="233.6" font-size="10" fill="#7a7974" text-anchor="end" font-weight="400" dominant-baseline="middle">α=0</text><path d="M181.31540216250545,237.13725256077524L191.31540216250545,247.13725256077524M181.31540216250545,247.13725256077524L191.31540216250545,237.13725256077524" stroke="#eb6834" stroke-width="2"><title>hasard (test) : 76,7 %, impact 6,49</title></path><text x="640.0" y="206.8" font-size="12" fill="#eb6834" text-anchor="start" font-weight="600" dominant-baseline="middle">● test</text><text x="640.0" y="310.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="400" dominant-baseline="middle">× hasard</text></svg></figure>
 <p><em>Ce qu'il faut retenir : donner du poids au comité augmente la note d'impact du portefeuille ; en
 validation, cela coûte des projets réussis, au test l'effet n'est pas mesurable.</em></p>
-<h2 id="s-10">10. Métriques finales</h2>
+<h2 id="s-12">12. Résultats : métriques finales</h2>
 <blockquote>
 <p><strong>En simple.</strong> Toutes les mesures du projet, chacune avec sa fourchette d'incertitude, la
 référence à battre et ce qu'elle prouve vraiment.</p>
@@ -769,7 +833,7 @@ le coffre-fort.</em></p>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" width="760" height="362" role="img" aria-label="Écarts appariés d&#x27;AUC-PR (forest plot)" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><title>Écarts appariés d&#x27;AUC-PR (forest plot)</title><rect width="760" height="362" fill="#fcfcfb"/><line x1="330.0" x2="330.0" y1="32" y2="312" stroke="#e7e6e1"/><text x="330.0" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">−0,10</text><line x1="411.2" x2="411.2" y1="32" y2="312" stroke="#e7e6e1"/><text x="411.2" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">−0,05</text><line x1="492.4" x2="492.4" y1="32" y2="312" stroke="#e7e6e1"/><text x="492.4" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">0,00</text><line x1="573.6" x2="573.6" y1="32" y2="312" stroke="#e7e6e1"/><text x="573.6" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">+0,05</text><line x1="654.8" x2="654.8" y1="32" y2="312" stroke="#e7e6e1"/><text x="654.8" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">+0,10</text><line x1="736.0" x2="736.0" y1="32" y2="312" stroke="#e7e6e1"/><text x="736.0" y="326.0" font-size="11" fill="#7a7974" text-anchor="middle" font-weight="400" dominant-baseline="middle">+0,15</text><text x="533.0" y="346.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="400" dominant-baseline="middle">Écart apparié d&#x27;AUC-PR, IC 95 %</text><line x1="492.4" x2="492.4" y1="32" y2="312" stroke="#52514e" stroke-width="1.5"/><circle cx="12" cy="16" r="5" fill="#2a78d6"/><text x="26.0" y="16.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="400" dominant-baseline="middle">IC entièrement au-dessus de 0 : apport démontré</text><circle cx="367" cy="16" r="5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"/><text x="381.0" y="16.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="400" dominant-baseline="middle">IC contient 0 : non démontré</text><text x="8.0" y="51.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M1 − M0</text><text x="8.0" y="65.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">les variables structurées battent-elles le hasard ?</text><line x1="506.8" x2="589.5" y1="57.0" y2="57.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/><circle cx="540.7" cy="57.0" r="5.5" fill="#2a78d6" stroke="#2a78d6" stroke-width="2"><title>M1 − M0 : +0,030 [0,009 ; 0,060]</title></circle><text x="8.0" y="85.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M1-texte − M1</text><text x="8.0" y="99.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">le texte apporte-t-il plus que les variables ?</text><line x1="496.5" x2="626.2" y1="91.0" y2="91.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/><circle cx="555.3" cy="91.0" r="5.5" fill="#2a78d6" stroke="#2a78d6" stroke-width="2"><title>M1-texte − M1 : +0,039 [0,003 ; 0,082]</title></circle><text x="8.0" y="119.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M3 − M0</text><text x="8.0" y="133.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">les notes du Juge prédisent-elles ?</text><line x1="432.5" x2="567.1" y1="125.0" y2="125.0" stroke="#7a7974" stroke-width="2" stroke-linecap="round"/><circle cx="470.8" cy="125.0" r="5.5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"><title>M3 − M0 : −0,013 [−0,037 ; 0,046]</title></circle><text x="8.0" y="153.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M4 − texte</text><text x="8.0" y="167.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">les notes ajoutent-elles au texte ?</text><line x1="349.4" x2="539.7" y1="159.0" y2="159.0" stroke="#7a7974" stroke-width="2" stroke-linecap="round"/><circle cx="442.1" cy="159.0" r="5.5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"><title>M4 − texte : −0,031 [−0,088 ; 0,029]</title></circle><text x="8.0" y="187.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M7 − texte</text><text x="8.0" y="201.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">le débat ajoute-t-il au texte ?</text><line x1="397.0" x2="673.7" y1="193.0" y2="193.0" stroke="#7a7974" stroke-width="2" stroke-linecap="round"/><circle cx="536.0" cy="193.0" r="5.5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"><title>M7 − texte : +0,027 [−0,059 ; 0,112]</title></circle><text x="8.0" y="221.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M5 − M0</text><text x="8.0" y="235.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">les facteurs extraits prédisent-ils ?</text><line x1="498.0" x2="605.4" y1="227.0" y2="227.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/><circle cx="537.0" cy="227.0" r="5.5" fill="#2a78d6" stroke="#2a78d6" stroke-width="2"><title>M5 − M0 : +0,027 [0,003 ; 0,070]</title></circle><text x="8.0" y="255.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">M6 − texte</text><text x="8.0" y="269.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">les facteurs ajoutent-ils au texte ?</text><line x1="429.1" x2="561.7" y1="261.0" y2="261.0" stroke="#7a7974" stroke-width="2" stroke-linecap="round"/><circle cx="497.8" cy="261.0" r="5.5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"><title>M6 − texte : +0,003 [−0,039 ; 0,043]</title></circle><text x="8.0" y="289.0" font-size="12.5" fill="#0b0b0b" text-anchor="start" font-weight="600" dominant-baseline="middle">Coffre : M1 − M0</text><text x="8.0" y="303.0" font-size="11" fill="#7a7974" text-anchor="start" font-weight="400" dominant-baseline="middle">M1 tient-il sur des données neuves ?</text><line x1="460.9" x2="527.3" y1="295.0" y2="295.0" stroke="#7a7974" stroke-width="2" stroke-linecap="round"/><circle cx="486.6" cy="295.0" r="5.5" fill="#fcfcfb" stroke="#7a7974" stroke-width="2"><title>Coffre : M1 − M0 : −0,004 [−0,019 ; 0,021]</title></circle></svg></figure>
 <p><em>Ce qu'il faut retenir : trois apports sont démontrés (M1 − M0, M1-texte − M1, M5 − M0) ; aucun
 apport des agents <em>en plus du texte</em> ne l'est (M4, M6 et M7 ont un intervalle qui contient zéro).</em></p>
-<h2 id="s-11">11. Ce que les agents apportent / n&#x27;apportent pas</h2>
+<h2 id="s-13">13. Discussion : ce que les agents apportent / n&#x27;apportent pas</h2>
 <blockquote>
 <p><strong>En simple.</strong> Les agents ne rendent pas la prédiction meilleure, mais ils rendent chaque décision
 explicable, vérifiable et discutable.</p>
@@ -806,7 +870,7 @@ explicable, vérifiable et discutable.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="s-12">12. Limites</h2>
+<h2 id="s-14">14. Discussion : limites</h2>
 <blockquote>
 <p><strong>En simple.</strong> Le signal est faible, certaines vérifications n'ont pu être faites qu'une fois ou
 sur peu de projets, et quelques choix techniques ont des défauts connus. Les voici tous.</p>
@@ -843,7 +907,7 @@ l'entraînement ≤ 2007 : M5/M6 sont appris sur 853 projets.</li>
 les mêmes phrases. Une citation vérifiée prouve que la phrase existe, pas que l'argument est
 pertinent.</li>
 <li><strong>Information géographique résiduelle.</strong> Retirer les noms de pays et adjectifs ne retire pas
-les capitales, régions, institutions ni monnaies (section 8) : le bloc E montre que le modèle
+les capitales, régions, institutions ni monnaies (section 10) : le bloc E montre que le modèle
 ne dépend pas des noms de pays, pas qu'il ignore le pays.</li>
 <li><strong>Variables de secteur et variables non utilisées.</strong> Le secteur manque pour
 78 % des 5 735 projets approuvés avant 1996 (0 %
@@ -864,7 +928,7 @@ ce choix peut changer selon la plateforme (calcul figé sous Windows ; sous Linu
 plus a été observé à α = 0). Pour les autres α de la frontière (1 ; 0,75 ; 0,5 ; 0,25), la
 solution est unique (vérifié) et identique partout.</li>
 </ol>
-<h2 id="s-13">13. Reproductibilité</h2>
+<h2 id="s-15">15. Reproductibilité</h2>
 <blockquote>
 <p><strong>En simple.</strong> Tout le projet se relance avec quelques commandes ; les résultats de chaque étape
 sont dans le dépôt.</p>
@@ -897,7 +961,7 @@ uv run python -m investagents.report.build                 # ce rapport (md, htm
 uv run streamlit run src/investagents/app/streamlit_app.py # démo
 </code></pre>
 <p>Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir <code>kaggle/blocC/</code> et <code>kaggle/blocD/</code>.</p>
-<h2 id="s-14">14. Attributions et usage de l&#x27;IA</h2>
+<h2 id="s-16">16. Attributions et usage de l&#x27;IA</h2>
 <blockquote>
 <p><strong>En simple.</strong> Nous avons utilisé des données publiques, un projet open source et des modèles
 d'IA ; chacun est cité avec sa licence.</p>
@@ -917,7 +981,52 @@ rapports ; chaque étape a été relue et validée par Aya, et chaque chiffre vi
 code.</li>
 <li>Code du projet : licence MIT.</li>
 </ul>
-<h2 id="s-15">15. Glossaire</h2>
+<h2 id="s-17">17. Références</h2>
+<ol>
+<li>Irving, G., Christiano, P., Amodei, D. (2018). <em>AI safety via debate</em>. arXiv:1805.00899.</li>
+<li>Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). <em>Improving Factuality and
+Reasoning in Language Models through Multiagent Debate</em>. arXiv:2305.14325.</li>
+<li>Liang, T. et al. (2023). <em>Encouraging Divergent Thinking in Large Language Models through
+Multi-Agent Debate</em>. arXiv:2305.19118.</li>
+<li>Zheng, L. et al. (2023). <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em>. NeurIPS
+2023 (Datasets and Benchmarks). arXiv:2306.05685.</li>
+<li>Wang, L. et al. (2024). <em>A Survey on Large Language Model based Autonomous Agents</em>. Frontiers
+of Computer Science. arXiv:2308.11432.</li>
+<li>DIALECTIC (dépôt GitHub, licence MIT) : github.com/pantageepapa/DIALECTIC.</li>
+<li>Sparck Jones, K. (1972). <em>A statistical interpretation of term specificity and its application
+in retrieval</em>. Journal of Documentation, 28(1).</li>
+<li>Salton, G., Buckley, C. (1988). <em>Term-weighting approaches in automatic text retrieval</em>.
+Information Processing &amp; Management, 24(5), 513–523.</li>
+<li>Hastie, T., Tibshirani, R., Friedman, J. (2009). <em>The Elements of Statistical Learning</em>, 2e
+édition. Springer.</li>
+<li>Friedman, J. H. (2001). <em>Greedy function approximation: a gradient boosting machine</em>. Annals of
+Statistics, 29(5), 1189–1232.</li>
+<li>Ke, G. et al. (2017). <em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</em>. NeurIPS
+2017.</li>
+<li>Platt, J. (1999). <em>Probabilistic outputs for support vector machines and comparisons to
+regularized likelihood methods</em>. Advances in Large Margin Classifiers, MIT Press.</li>
+<li>Niculescu-Mizil, A., Caruana, R. (2005). <em>Predicting good probabilities with supervised
+learning</em>. ICML 2005.</li>
+<li>Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). <em>On Calibration of Modern Neural
+Networks</em>. ICML 2017.</li>
+<li>Fawcett, T. (2006). <em>An introduction to ROC analysis</em>. Pattern Recognition Letters, 27(8),
+861–874.</li>
+<li>Davis, J., Goadrich, M. (2006). <em>The relationship between Precision-Recall and ROC curves</em>.
+ICML 2006.</li>
+<li>Saito, T., Rehmsmeier, M. (2015). <em>The precision-recall plot is more informative than the ROC
+plot when evaluating binary classifiers on imbalanced datasets</em>. PLoS ONE, 10(3), e0118432.</li>
+<li>Efron, B., Tibshirani, R. J. (1993). <em>An Introduction to the Bootstrap</em>. Chapman &amp; Hall.</li>
+<li>Kellerer, H., Pferschy, U., Pisinger, D. (2004). <em>Knapsack Problems</em>. Springer.</li>
+<li>Perron, L., Didier, F. <em>CP-SAT</em>, Google OR-Tools : developers.google.com/optimization.</li>
+<li>OCDE, Comité d'aide au développement (2019). <em>Better Criteria for Better Evaluation: Revised
+Evaluation Criteria Definitions and Principles for Use</em>. OCDE/CAD, Réseau sur l'évaluation du
+développement.</li>
+</ol>
+<p>Données : World Bank Independent Evaluation Group, <em>Project Performance Ratings</em> (CC BY 4.0) ;
+World Bank Projects API et Documents &amp; Reports API ; relevés de prêts IDA et IBRD (Banque
+mondiale, CC BY 4.0) ; World Development Indicators (CC BY 4.0) ; GeoNames (CC BY 4.0) ;
+mledoze/countries (ODbL 1.0). Modèle : Qwen2.5-7B-Instruct (Apache 2.0).</p>
+<h2 id="s-18">18. Glossaire</h2>
 <div class="glossary">
 <section class="term" id="g-agent"><h3>agent</h3><dl><dt>En simple</dt><dd>Un LLM à qui on donne un rôle précis (avocat Pour, avocat Contre, critique, juge) et des règles.</dd><dt>En technique</dt><dd>Nœud d&#x27;un graphe de calcul qui appelle un LLM avec un rôle, un schéma de sortie et un état partagé.</dd><dt>Dans notre projet</dt><dd>Le comité : Pour, Contre, critique, raffinement, Juge ; puis l&#x27;extracteur de facteurs.</dd></dl><a class="back" href="#ref-g-agent" data-term="g-agent">↩ retour au texte</a></section>
 <section class="term" id="g-auc-pr"><h3>AUC-PR</h3><dl><dt>En simple</dt><dd>Note qui dit si, parmi les projets que le modèle signale comme risqués, beaucoup sont vraiment en échec. Le hasard vaut le taux de base, pas 0,5.</dd><dt>En technique</dt><dd>Aire sous la courbe précision-rappel (average precision), calculée sur la classe minoritaire « échec ». Métrique principale du projet, car les échecs sont rares.</dd><dt>Dans notre projet</dt><dd>M1-texte : 0,297 [0,245 ; 0,369] au test, contre un taux de base de 0,216.</dd></dl><a class="back" href="#ref-g-auc-pr" data-term="g-auc-pr">↩ retour au texte</a></section>

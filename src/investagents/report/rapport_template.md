@@ -56,34 +56,108 @@ vérifiées et extraient des facteurs de risque lisibles et prédictifs, mais n'
 complet.* Le résultat principal est donc **négatif** pour la question de recherche, et
 **positif** pour l'explication des décisions.
 
-## 1. Contexte et question de recherche
+## 1. Contexte
 
 > **En simple.** Choisir des projets à financer, c'est décider sous incertitude, avec plusieurs
 > critères et un budget. Le sujet demande si des agents d'IA peuvent aider à *évaluer* les projets
 > puis à les *sélectionner*. Nous avons pris de vrais projets dont on connaît la fin pour pouvoir
 > vérifier.
 
+**En technique.** La Banque mondiale finance chaque année des centaines de projets de
+développement (infrastructures, éducation, santé, réformes). Chaque projet est décrit, avant son
+approbation, par un dossier d'évaluation (PAD, SAR). Une fois le projet clos, l'évaluation
+indépendante de la Banque (IEG) lui attribue une note de résultat, de « très satisfaisant » à
+« très insatisfaisant » ; {{fail_census}} des projets de notre recensement sont jugés en échec.
+Ces notes publiques (CC BY 4.0) permettent ce que la plupart des travaux sur les agents d'IA ne
+permettent pas : **vérifier**, sur des issues réelles, si le jugement des agents porté au moment
+de la décision aurait été le bon. Les modèles de langage (LLM) savent lire et argumenter sur de
+longs documents ; la question est de savoir si cela aide à décider mieux qu'un modèle de machine
+learning classique, et à quel prix en transparence et en coût.
+
+## 2. Problématique et objectifs
+
+> **En simple.** Le comité d'agents fait-il mieux qu'un modèle classique pour repérer les projets
+> qui échoueront, et ses notes ajoutent-elles quelque chose ? Nous voulons évaluer, sélectionner
+> sous budget, et expliquer chaque décision.
+
 **En technique.** Le sujet se décompose mot par mot :
 
 | Mot de l'énoncé | Ce que nous avons construit |
 | --- | --- |
-| **IA agentique** | Un comité de [[LLM]] à rôles (avocat Pour, avocat Contre, critique, Juge) orchestré par [[LangGraph]], et des agents extracteurs de facteurs (sections 6 et 7). |
-| **Décision d'investissement** | Choisir quels projets financer sous un budget fixé (section 9). |
-| **Multicritère** | 5 critères inspirés des [[critères OCDE-CAD]] : pertinence, efficience économique, faisabilité, risque, impact et durabilité ; combinés avec la probabilité de réussite par la [[frontière α]] (section 9). |
-| **Évaluation** | Prédire, avant l'approbation, si un projet sera en échec selon l'IEG (sections 5 à 8). |
-| **Sélection** | Sac à dos exact sous budget avec plafond par pays, comparé au hasard (section 9). |
+| **IA agentique** | Un comité de [[LLM]] à rôles (avocat Pour, avocat Contre, critique, Juge) orchestré par [[LangGraph]], et des agents extracteurs de facteurs (sections 8 et 9). |
+| **Décision d'investissement** | Choisir quels projets financer sous un budget fixé (section 11). |
+| **Multicritère** | 5 critères inspirés des [[critères OCDE-CAD]] : pertinence, efficience économique, faisabilité, risque, impact et durabilité ; combinés avec la probabilité de réussite par la [[frontière α]] (section 11). |
+| **Évaluation** | Prédire, avant l'approbation, si un projet sera en échec selon l'IEG (sections 7 à 10). |
+| **Sélection** | Sac à dos exact sous budget avec plafond par pays, comparé au hasard (section 11). |
 
-**Question de recherche.** Le comité d'agents classe-t-il les projets mieux qu'un gradient boosting
-sur variables structurées ou qu'un modèle de texte simple ? Ses notes apportent-elles une
-information en plus ? Vérité terrain : la note de résultat de l'IEG, binarisée en *succès*
-(HS, S, MS) contre *échec* (MU, U, HU).
+**Problématique (question de recherche).** Le comité d'agents classe-t-il les projets mieux qu'un
+gradient boosting sur variables structurées ou qu'un modèle de texte simple ? Ses notes apportent-
+elles une information en plus ? Vérité terrain : la note de résultat de l'IEG, binarisée en
+*succès* (HS, S, MS) contre *échec* (MU, U, HU).
+
+**Objectifs.**
+
+1. **Évaluer** : prédire, avec les seules informations disponibles avant l'approbation, le risque
+   d'échec de chaque projet, et le mesurer honnêtement (découpage temporel, coffre-fort).
+2. **Sélectionner** : choisir un portefeuille sous budget, en combinant la probabilité de réussite
+   et les cinq critères du comité, et comparer ce choix au hasard.
+3. **Expliquer** : justifier chaque note et chaque facteur par des phrases du dossier, vérifiées
+   automatiquement.
+4. **Mesurer l'apport des agents** : comparer, sur les mêmes projets, les modèles avec et sans les
+   sorties des agents (écarts appariés).
 
 @@fig:pipeline@@
 
 *Ce qu'il faut retenir : chaque étape alimente la suivante, et la vérité terrain (la note IEG)
 n'est jamais montrée aux agents ni aux modèles avant l'évaluation.*
 
-## 2. Données
+
+## 3. Fondements théoriques
+
+> **En simple.** Le projet assemble des outils connus : des agents de langage qui débattent, des
+> modèles de machine learning classiques, une correction des probabilités, des mesures de qualité
+> adaptées aux événements rares, et un optimiseur exact pour choisir sous budget.
+
+**En technique.**
+
+**3.1 Agents LLM et débat multi-agents.** Un [[agent]] est ici un [[LLM]] auquel on donne un rôle,
+des outils et une sortie structurée [5]. Le débat entre agents (un avocat Pour, un avocat Contre,
+un juge) vise à obtenir de meilleures réponses en forçant la confrontation d'arguments : l'idée
+remonte au « débat » comme mécanisme de supervision [1] et a été montrée utile pour la justesse
+des réponses de LLM [2, 3]. Le rôle de juge confié à un LLM a ses biais connus (préférence pour la
+première réponse, pour la longueur) [4] : d'où notre grille à ancres et la vérification des
+citations par Python. Notre comité adapte les prompts de DIALECTIC (licence MIT) [6].
+
+**3.2 TF-IDF et régression logistique.** Le [[TF-IDF]] pondère chaque mot par sa fréquence dans le
+document et sa rareté dans le corpus [7, 8] ; la [[régression logistique]] apprend un poids par mot
+et donne une probabilité, avec une pénalité (paramètre C) qui limite le sur-apprentissage [9].
+
+**3.3 Gradient boosting.** Le [[gradient boosting]] ajoute des arbres de décision courts, chacun
+corrigeant les erreurs des précédents [10] ; l'implémentation par histogrammes de scikit-learn
+suit LightGBM [11].
+
+**3.4 Calibration de Platt.** Une probabilité est « calibrée » si, parmi les projets annoncés à
+20 % de risque, environ 20 % échouent. La [[calibration de Platt]] ajuste une régression logistique
+sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'[[ECE]] mesure
+l'écart restant [14].
+
+**3.5 AUC-PR, AUC-ROC et bootstrap.** L'[[AUC-ROC]] mesure la probabilité qu'un projet en échec soit
+classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'[[AUC-PR]] résume la précision parmi
+les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
+vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
+[[écart apparié|écarts appariés]] sont obtenus par [[intervalle de confiance bootstrap|bootstrap]] :
+on rééchantillonne les projets avec remise [18].
+
+**3.6 Sac à dos et CP-SAT.** Choisir des projets de coûts différents sous un budget est un
+problème de [[sac à dos (CP-SAT)|sac à dos]] [19] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [20], avec un plafond par pays.
+
+**3.7 Critères OCDE-CAD.** Les [[critères OCDE-CAD]] (pertinence, cohérence, efficacité, efficience,
+impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
+risque, impact et durabilité.
+
+## 4. Méthodologie : données
 
 > **En simple.** Pour chaque projet, nous avons la note finale de l'évaluateur indépendant de la
 > Banque mondiale, et le dossier écrit avant le financement. Nous cherchons à prédire les échecs,
@@ -107,7 +181,7 @@ n'est jamais montrée aux agents ni aux modèles avant l'évaluation.*
   en validation, {{fail_test}} au test, {{vault_fail}} sur le coffre-fort. C'est un
   [[décalage de domaine]], corrigé par recalibration sur la validation.
 
-## 3. Anti-fuite
+## 5. Méthodologie : anti-fuite
 
 > **En simple.** Un modèle qui « voit l'avenir » a des scores trop beaux et inutiles. Nous avons
 > donc interdit tout document écrit après l'approbation, masqué les noms des projets, et vérifié que
@@ -129,7 +203,7 @@ n'est jamais montrée aux agents ni aux modèles avant l'évaluation.*
    demande au LLM s'il reconnaît le projet : {{rec_recognized}} projet reconnu, {{rec_rating}}
    note IEG proposée.
 
-## 4. Protocole d'évaluation
+## 6. Méthodologie : protocole d'évaluation
 
 > **En simple.** On règle les modèles sur une période, on les note une seule fois sur une période
 > plus récente, et un dernier paquet de projets reste sous clé jusqu'à la fin. Chaque règle a été
@@ -165,7 +239,7 @@ n'est jamais montrée aux agents ni aux modèles avant l'évaluation.*
 Deux lignes ont la règle et le résultat dans le même commit (objectif, bloc B) : le script
 enchaîne le choix sur la validation puis l'évaluation unique, sans retour en arrière possible.
 
-## 5. Modèles ML
+## 7. Résultats : modèles ML
 
 > **En simple.** M0 répond toujours « taux moyen d'échec » : c'est le plancher. M1 utilise des
 > chiffres sur le projet et le pays. M1-texte lit les mots du dossier. Une petite correction finale
@@ -191,7 +265,7 @@ enchaîne le choix sur la validation puis l'évaluation unique, sans retour en a
   [[ECE]] {{ece_before}} → {{ece_after}}, [[Brier]] {{brier_before}} → {{brier_after}}. Elle
   corrige la dérive avant la sélection sous budget.
 
-## 6. Agents juges (bloc C)
+## 8. Résultats : agents juges (bloc C)
 
 > **En simple.** Pour chaque projet, deux agents plaident Pour et Contre sur 5 critères en citant
 > des phrases du dossier ; un critique juge leurs arguments ; ils se corrigent ; un Juge note.
@@ -222,7 +296,7 @@ numéros de phrases, et Python vérifie les citations ; aucun chiffre ne vient d
   M7 − texte {{m7_minus_text}} ; la validation croisée annonçait l'inverse ({{m7_cv}} contre
   {{m7_cv_text}} pour le texte seul).
 
-## 7. Agents extracteurs (bloc D)
+## 9. Résultats : agents extracteurs (bloc D)
 
 > **En simple.** Un autre agent lit le dossier et répond à 19 questions factuelles (combien de
 > composantes ? une réinstallation de populations est-elle prévue ? l'agence a-t-elle une capacité
@@ -262,7 +336,7 @@ populations, le nombre de cofinanceurs, une deuxième phase, la catégorie envir
 agence à capacité faible ; les poids sont petits (forte régularisation) et se lisent comme des
 tendances, pas comme des effets causaux.*
 
-## 8. Ce qui prédit vraiment l'échec : la part du pays (bloc E)
+## 10. Résultats : ce qui prédit vraiment l'échec, la part du pays (bloc E)
 
 > **En simple.** Les mots qui pèsent le plus dans le modèle de texte sont souvent des noms de
 > pays. Le modèle prédit-il l'échec parce qu'il reconnaît le pays ? Nous avons retiré tous les
@@ -298,7 +372,7 @@ tendances, pas comme des effets causaux.*
 - Les facteurs extraits, pris un par un sur la validation, ont des effets de quelques points avec
   des intervalles larges ; c'est leur combinaison (M5) qui porte un signal faible.
 
-## 9. Décision multicritère et sélection
+## 11. Résultats : décision multicritère et sélection
 
 > **En simple.** Avec un budget limité, on choisit le panier de projets qui maximise les chances de
 > réussite pondérées par leur coût. On peut aussi donner du poids aux notes du comité : un curseur
@@ -341,7 +415,7 @@ est du même ordre que l'instabilité du backtest.*
 *Ce qu'il faut retenir : donner du poids au comité augmente la note d'impact du portefeuille ; en
 validation, cela coûte des projets réussis, au test l'effet n'est pas mesurable.*
 
-## 10. Métriques finales
+## 12. Résultats : métriques finales
 
 > **En simple.** Toutes les mesures du projet, chacune avec sa fourchette d'incertitude, la
 > référence à battre et ce qu'elle prouve vraiment.
@@ -406,7 +480,7 @@ le coffre-fort.*
 *Ce qu'il faut retenir : trois apports sont démontrés (M1 − M0, M1-texte − M1, M5 − M0) ; aucun
 apport des agents *en plus du texte* ne l'est (M4, M6 et M7 ont un intervalle qui contient zéro).*
 
-## 11. Ce que les agents apportent / n'apportent pas
+## 13. Discussion : ce que les agents apportent / n'apportent pas
 
 > **En simple.** Les agents ne rendent pas la prédiction meilleure, mais ils rendent chaque décision
 > explicable, vérifiable et discutable.
@@ -420,7 +494,7 @@ apport des agents *en plus du texte* ne l'est (M4, M6 et M7 ont un intervalle qu
 | Sélection | Avec α < 1, des portefeuilles mieux notés sur les critères. | Aucun gain de réussite démontré. |
 | Agentique | Des arguments Pour / Contre sourcés ({{com_quotes_pct}} de citations exactes), un critique, des facteurs vérifiés, un test de reconnaissance négatif. | Pas de vérification de la justesse de chaque argument au-delà de la citation. |
 
-## 12. Limites
+## 14. Discussion : limites
 
 > **En simple.** Le signal est faible, certaines vérifications n'ont pu être faites qu'une fois ou
 > sur peu de projets, et quelques choix techniques ont des défauts connus. Les voici tous.
@@ -457,7 +531,7 @@ apport des agents *en plus du texte* ne l'est (M4, M6 et M7 ont un intervalle qu
    les mêmes phrases. Une citation vérifiée prouve que la phrase existe, pas que l'argument est
    pertinent.
 10. **Information géographique résiduelle.** Retirer les noms de pays et adjectifs ne retire pas
-    les capitales, régions, institutions ni monnaies (section 8) : le bloc E montre que le modèle
+    les capitales, régions, institutions ni monnaies (section 10) : le bloc E montre que le modèle
     ne dépend pas des noms de pays, pas qu'il ignore le pays.
 11. **Variables de secteur et variables non utilisées.** Le secteur manque pour
     {{sec_missing_old}} des {{sec_n_old}} projets approuvés avant 1996 ({{sec_missing_new}}
@@ -478,7 +552,7 @@ apport des agents *en plus du texte* ne l'est (M4, M6 et M7 ont un intervalle qu
     plus a été observé à α = 0). Pour les autres α de la frontière (1 ; 0,75 ; 0,5 ; 0,25), la
     solution est unique (vérifié) et identique partout.
 
-## 13. Reproductibilité
+## 15. Reproductibilité
 
 > **En simple.** Tout le projet se relance avec quelques commandes ; les résultats de chaque étape
 > sont dans le dépôt.
@@ -515,7 +589,7 @@ uv run streamlit run src/investagents/app/streamlit_app.py # démo
 
 Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir `kaggle/blocC/` et `kaggle/blocD/`.
 
-## 14. Attributions et usage de l'IA
+## 16. Attributions et usage de l'IA
 
 > **En simple.** Nous avons utilisé des données publiques, un projet open source et des modèles
 > d'IA ; chacun est cité avec sa licence.
@@ -535,6 +609,52 @@ Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir `kaggle/blocC/` et
   code.
 - Code du projet : licence MIT.
 
-## 15. Glossaire
+## 17. Références
+
+1. Irving, G., Christiano, P., Amodei, D. (2018). *AI safety via debate*. arXiv:1805.00899.
+2. Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). *Improving Factuality and
+   Reasoning in Language Models through Multiagent Debate*. arXiv:2305.14325.
+3. Liang, T. et al. (2023). *Encouraging Divergent Thinking in Large Language Models through
+   Multi-Agent Debate*. arXiv:2305.19118.
+4. Zheng, L. et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*. NeurIPS
+   2023 (Datasets and Benchmarks). arXiv:2306.05685.
+5. Wang, L. et al. (2024). *A Survey on Large Language Model based Autonomous Agents*. Frontiers
+   of Computer Science. arXiv:2308.11432.
+6. DIALECTIC (dépôt GitHub, licence MIT) : github.com/pantageepapa/DIALECTIC.
+7. Sparck Jones, K. (1972). *A statistical interpretation of term specificity and its application
+   in retrieval*. Journal of Documentation, 28(1).
+8. Salton, G., Buckley, C. (1988). *Term-weighting approaches in automatic text retrieval*.
+   Information Processing & Management, 24(5), 513–523.
+9. Hastie, T., Tibshirani, R., Friedman, J. (2009). *The Elements of Statistical Learning*, 2e
+   édition. Springer.
+10. Friedman, J. H. (2001). *Greedy function approximation: a gradient boosting machine*. Annals of
+    Statistics, 29(5), 1189–1232.
+11. Ke, G. et al. (2017). *LightGBM: A Highly Efficient Gradient Boosting Decision Tree*. NeurIPS
+    2017.
+12. Platt, J. (1999). *Probabilistic outputs for support vector machines and comparisons to
+    regularized likelihood methods*. Advances in Large Margin Classifiers, MIT Press.
+13. Niculescu-Mizil, A., Caruana, R. (2005). *Predicting good probabilities with supervised
+    learning*. ICML 2005.
+14. Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). *On Calibration of Modern Neural
+    Networks*. ICML 2017.
+15. Fawcett, T. (2006). *An introduction to ROC analysis*. Pattern Recognition Letters, 27(8),
+    861–874.
+16. Davis, J., Goadrich, M. (2006). *The relationship between Precision-Recall and ROC curves*.
+    ICML 2006.
+17. Saito, T., Rehmsmeier, M. (2015). *The precision-recall plot is more informative than the ROC
+    plot when evaluating binary classifiers on imbalanced datasets*. PLoS ONE, 10(3), e0118432.
+18. Efron, B., Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
+19. Kellerer, H., Pferschy, U., Pisinger, D. (2004). *Knapsack Problems*. Springer.
+20. Perron, L., Didier, F. *CP-SAT*, Google OR-Tools : developers.google.com/optimization.
+21. OCDE, Comité d'aide au développement (2019). *Better Criteria for Better Evaluation: Revised
+    Evaluation Criteria Definitions and Principles for Use*. OCDE/CAD, Réseau sur l'évaluation du
+    développement.
+
+Données : World Bank Independent Evaluation Group, *Project Performance Ratings* (CC BY 4.0) ;
+World Bank Projects API et Documents & Reports API ; relevés de prêts IDA et IBRD (Banque
+mondiale, CC BY 4.0) ; World Development Indicators (CC BY 4.0) ; GeoNames (CC BY 4.0) ;
+mledoze/countries (ODbL 1.0). Modèle : Qwen2.5-7B-Instruct (Apache 2.0).
+
+## 18. Glossaire
 
 @@glossary@@
