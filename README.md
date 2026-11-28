@@ -62,6 +62,9 @@ agrandi, boutons « Précédente / Suivante »). Thème dans `.streamlit/config.
 
 ## Tout recalculer
 
+Description complète des données (sources, licences, dates, traitements, ce qui est versionné) :
+[`docs/donnees.md`](docs/donnees.md).
+
 ```bash
 uv run python -m investagents.data.ieg                  # notes IEG
 uv run python -m investagents.data.projects_api         # dates d'approbation

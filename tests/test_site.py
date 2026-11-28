@@ -12,6 +12,7 @@
 import json
 import re
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
@@ -324,3 +325,23 @@ def test_video_script_is_generated_timed_and_aligned():
     ends = [int(a) * 60 + int(b) for a, b in re.findall(r"– (\d+):(\d\d)", text)]
     assert 15 * 60 <= max(ends) <= 20 * 60
     assert "p ≤" not in text and "prédisent mieux" not in text.replace("ne prédisent pas mieux", "")
+
+
+def test_data_description_is_generated_and_complete():
+    """docs/donnees.md : à jour, chaque source avec lien, licence et date, traitements,
+    versionnement, et des commandes de téléchargement qui existent dans le code."""
+    from investagents.report import build
+
+    m = load()
+    assert build.template_keys(build.DONNEES_TEMPLATE.read_text(encoding="utf-8")) <= set(m.txt)
+    text = build.DONNEES_OUT.read_text(encoding="utf-8")
+    assert text == build.render_donnees(m), "relancer report.build"
+    for word in ("IEG", "Projects API", "IDA", "IBRD", "World Development Indicators",
+                 "Documents & Reports API", "GeoNames", "mledoze", "CC BY 4.0", "ODbL",
+                 "leakage.py", "masking.py", "split.py", "features.py", ".gitignore",
+                 "Ce qui est versionné"):  # fmt: skip
+        assert word in text, word
+    for mod in re.findall(r"python -m (investagents[\w.]+)", text):
+        path = ROOT / "src" / Path(*mod.split("."))
+        assert path.with_suffix(".py").exists(), mod
+    assert re.findall(r"\| (\d{4}-\d{2}-\d{2})", text), "dates de téléchargement"
