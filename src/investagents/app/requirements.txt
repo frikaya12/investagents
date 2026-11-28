@@ -1,6 +1,6 @@
 # Dépendances de la démo seule (Streamlit Community Cloud) : pas de spaCy, ni de modèle d'embeddings,
 # ni de LLM. La démo lit des résultats déjà calculés dans experiments/.
-streamlit>=1.40
+streamlit>=1.67  # st.html(unsafe_allow_javascript), thème (headingFont, codeFont) : version testée
 pandas>=2.2
 pyarrow>=15
 numpy>=1.26
