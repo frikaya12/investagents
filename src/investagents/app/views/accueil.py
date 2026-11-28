@@ -39,7 +39,7 @@ st.markdown(
     <div class="ia-big neg"><div class="n">{num(r['c_m3_aucpr']['value'])}</div>
       <div class="t">Les notes du comité, non</div>
       <div class="s">AUC-PR des 5 notes du Juge · hasard sur ces projets&nbsp;: <span class="ia-mono">{t['c_base']}</span></div></div>
-    <div class="ia-big"><div class="n">{t['pf25_share']}</div>
+    <div class="ia-big"><div class="n">{t['pf25_share'].replace(chr(0x202F) + '%', '<span class="pct">%</span>')}</div>
       <div class="t">de projets réussis dans le portefeuille choisi</div>
       <div class="s">hasard (même pool)&nbsp;: <span class="ia-mono">{t['pf25_random']}</span> ·
       <strong>Fragile&nbsp;:</strong> {t['bt_text']} sur un pool voisin ({t['bt_pool_gap']} projets de moins)</div></div>

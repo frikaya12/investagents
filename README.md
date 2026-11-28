@@ -28,6 +28,9 @@ uv run streamlit run src/investagents/app/streamlit_app.py
 ```
 
 La démo lit des résultats déjà calculés (`experiments/`) ; elle n'appelle aucun LLM.
+Pour projeter : bouton **« Mode présentation »** dans la barre latérale (menus masqués, texte
+agrandi, boutons « Précédente / Suivante »). Thème dans `.streamlit/config.toml`, styles dans
+`src/investagents/app/ui.py` (polices embarquées par Streamlit, aucune ressource externe).
 
 ## Site vitrine et démo en ligne
 

@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 
 
 def ece(y, p, n_bins: int = 10) -> float:
@@ -35,6 +34,9 @@ class PlattCalibrator:
     """Apprise sur (y_valid, p_valid), appliquée ensuite à n'importe quelles probabilités."""
 
     def fit(self, y, p):
+        # import ici : scikit-learn coûte ~4 s à importer, et la démo n'a besoin que de ece()
+        from sklearn.linear_model import LogisticRegression
+
         self.lr_ = LogisticRegression(C=1e6).fit(_logit(p), np.asarray(y))
         return self
 

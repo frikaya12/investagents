@@ -83,6 +83,7 @@ code {{ font-family: {MONO}; }}
 .ia-big + .ia-big {{ padding-left: 1.5rem; border-left: 1px solid {RULE}; }}
 .ia-big .n {{ font: 500 clamp(2.6rem, 5.5vw, 4.4rem)/1 {MONO}; letter-spacing: -.04em; color: {BONE}; }}
 .ia-big.neg .n {{ color: {BONE3}; }}
+.ia-big .n .pct {{ font-size: .55em; margin-left: .12em; }}
 .ia-big .t {{ color: {BONE}; margin: .5rem 0 .15rem; font-size: 1rem; }}
 .ia-big .s {{ color: {BONE3}; font-size: .88rem; }}
 .ia-big .s .ia-mono {{ color: {BONE2}; }}
@@ -92,6 +93,7 @@ code {{ font-family: {MONO}; }}
 .st-key-ia-steps [data-testid="stPageLink"] a {{ border: 1px solid {RULE}; border-top: 2px solid {AMBER};
   border-radius: 6px; padding: .8rem .9rem; background: {INK_BG2}; min-height: 4.2rem; }}
 .st-key-ia-steps [data-testid="stPageLink"] a:hover {{ border-color: {AMBER}; }}
+.st-key-ia-steps [data-testid="stPageLink"], .st-key-ia-steps [data-testid="stPageLink"] a {{ width: 100%; display: flex; }}
 .st-key-ia-steps [data-testid="stPageLink"] p {{ font: 400 1.05rem/1.25 {SERIF}; color: {BONE};
   white-space: normal; }}
 .st-key-ia-pagetitle {{ display: none; }}
@@ -108,7 +110,9 @@ PRESENTATION_CSS = """
 html { font-size: 21px; }
 .block-container { max-width: 1500px; padding-top: 1.2rem; }
 .ia-intro { font-size: 1.25rem; }
-.ia-hero { min-height: 86vh; }
+.ia-hero { min-height: auto; padding-top: .4rem; }
+.ia-hero h1 { font-size: clamp(2.4rem, 4vw, 4.2rem) !important; max-width: 24ch; margin: .4rem 0 1.2rem; }
+.ia-bigs { margin-top: 1.4rem; }
 </style>
 """
 

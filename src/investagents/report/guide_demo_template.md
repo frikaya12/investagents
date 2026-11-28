@@ -7,7 +7,8 @@ résultats (`report/metrics.py`) : si un résultat change, le guide change avec 
 
 1. La vitrine : `docs/index.html` (en ligne sur GitHub Pages, ou en double-cliquant sur le fichier :
    elle marche sans internet).
-2. La démo Streamlit (en ligne, ou en local : voir le plan B).
+2. La démo Streamlit (en ligne, ou en local : voir le plan B). Cliquer sur **« Mode présentation »**
+   dans la barre latérale : menus masqués, texte agrandi, boutons « Précédente / Suivante » en haut.
 3. Le rapport PDF `reports/rapport_final.pdf`, en réserve.
 
 **La phrase à garder en tête du début à la fin**
@@ -53,13 +54,15 @@ résultats (`report/metrics.py`) : si un résultat change, le guide change avec 
 
 1. Choisir un projet. « Voici ce que dit le machine learning : une probabilité de réussite. Et voici
    les cinq notes du Juge. »
-2. Cliquer sur **« Rejouer le débat »**. Dire tout de suite : « C'est la relecture d'un débat
-   enregistré, pas un appel en direct. » Laisser défiler deux ou trois arguments.
-3. Montrer une phrase citée : « Chaque argument renvoie à une phrase du dossier, et Python a vérifié
-   qu'elle y est. Sur tous les projets : {{com_quotes_pct}} des citations retrouvées mot pour mot. »
-4. Montrer les facteurs de risque extraits.
-5. Cliquer sur **« Révéler l'issue IEG »**. Quelle que soit l'issue : « Un seul projet ne prouve
+2. Cliquer sur **« Lancer le débat »**. Dire tout de suite : « C'est la relecture d'un débat
+   enregistré, pas un appel en direct. » Laisser s'écrire deux ou trois arguments, puis cliquer sur
+   « tout afficher » pour gagner du temps.
+3. Montrer un trait d'ambre : « Chaque argument renvoie à une phrase du dossier, et Python a vérifié
+   qu'elle y est (le tampon). Sur tous les projets : {{com_quotes_pct}} des citations retrouvées mot
+   pour mot. »
+4. Cliquer sur **« Révéler l'issue réelle »**. Quelle que soit l'issue : « Un seul projet ne prouve
    rien. Ce qui compte, c'est la mesure sur des centaines de projets. »
+5. Faire défiler jusqu'aux facteurs de risque extraits (chacun avec sa phrase source).
 
 ### 10–13 min · Les résultats et leur lecture honnête
 

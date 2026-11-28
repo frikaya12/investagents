@@ -42,8 +42,10 @@ def test_home_numbers_come_from_results():
     hero = next(md.value for md in run_page("accueil").markdown if marker in md.value)
     for value in (num(r["m1t_aucpr"]["value"]), t["base_test_text"],
                   num(r["c_m3_aucpr"]["value"]), t["c_base"],
-                  t["pf25_share"], t["pf25_random"], t["com_quotes_pct"]):  # fmt: skip
+                  t["pf25_random"], t["com_quotes_pct"]):  # fmt: skip
         assert thin(value) in hero, value
+    big = thin(t["pf25_share"]).replace(chr(0x202F) + "%", '<span class="pct">%</span>')
+    assert big in hero  # grand chiffre du portefeuille, « % » mis en forme à part
     assert "p ≤" not in hero and "prédisent mieux" not in hero
 
 
