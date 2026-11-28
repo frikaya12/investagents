@@ -31,13 +31,12 @@ au texte complet pour prédire.*
 
 ## À dire si on me pousse
 
-- **Sélection** : 85,3 % de projets réussis contre 77,2 % pour le hasard (même pool) ;
-  instable selon le pool (80,5 % sans 16 projets).
+- **Sélection** : 85,3 % de projets réussis contre 77,2 % pour le hasard (même pool,
+  1 000 tirages, p ≤ 0,001) ; instable selon le pool (80,5 % sans 16 projets).
 - **Pays** : retirer les noms de pays ne change presque rien (−0,003 [−0,011 ; 0,004]).
 - **Agents + texte** : notes −0,031 [−0,088 ; 0,029], facteurs +0,003 [−0,039 ; 0,043] : rien de mesurable.
 
 ## À ne jamais dire
 
 - « Les agents prédisent mieux. »
-- « p ≤ 0,001 » ou toute valeur p : je compare au hasard sur le même échantillon, avec un intervalle.
 - Un chiffre de hasard sans dire de quel échantillon il vient.

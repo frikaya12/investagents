@@ -274,7 +274,8 @@ def test_external_links_respond():
 
 def test_guide_and_aide_memoire_are_generated_and_honest():
     """Guide de démo et aide-mémoire : à jour, clés connues, contenu demandé, pas de formule
-    interdite (sauf dans la liste « À ne jamais dire » de l'aide-mémoire)."""
+    interdite (sauf dans la liste « À ne jamais dire » de l'aide-mémoire). « p ≤ 0,001 » est la
+    formule correcte pour le portefeuille (1 000 tirages) : elle est autorisée ici."""
     from investagents.report import build
 
     m = load()
@@ -292,13 +293,11 @@ def test_guide_and_aide_memoire_are_generated_and_honest():
     assert "pas un appel en direct" in guide
     for path in ("docs/captures", "reports/rapport_final.pdf", "docs/index.html"):
         assert path in guide and (ROOT / path).exists()
-    low = guide.lower()
-    assert "p ≤" not in low and "p = 0" not in low
 
     aide = build.AIDE_OUT.read_text(encoding="utf-8")
     before, _, never = aide.partition("## À ne jamais dire")
     assert never, "section « À ne jamais dire » absente"
-    assert "p ≤" not in before and "prédisent mieux" not in before
+    assert "prédisent mieux" not in before
     assert len(re.findall(r"^\| [1-5] \|", before, re.M)) == 5  # les 5 chiffres
     for low_text in (guide.lower(), before.lower()):
         assert "prédisent mieux" not in low_text and "prédit mieux" not in low_text

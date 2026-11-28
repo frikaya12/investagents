@@ -77,8 +77,8 @@ résultats (`report/metrics.py`) : si un résultat change, le guide change avec 
   notes + texte : −0,031 [−0,088 ; 0,029] ; facteurs + texte : +0,003 [−0,039 ; 0,043].
 - « Les facteurs extraits, seuls, portent un vrai signal, faible : +0,027 [0,003 ; 0,070]. Mais le texte
   complet contient déjà cette information. »
-- À éviter : toute phrase qui laisse croire que les agents améliorent la prédiction, et toute
-  valeur p (on compare au hasard du même échantillon, avec un intervalle).
+- À éviter : toute phrase qui laisse croire que les agents améliorent la prédiction. Pour le
+  portefeuille, la formule correcte est p ≤ 0,001 (aucun des 1 000 tirages au hasard ne fait mieux).
 
 ### 13–16 min · Le coffre-fort et la sélection
 

@@ -215,3 +215,12 @@ def test_decision_cards_show_entering_and_leaving_projects():
     n_out = int(re.search(r"vient de sortir \((\d+)\)", page).group(1))
     assert n_in > 0 and n_out > 0
     assert page.count('class="dc in') == n_in and page.count('class="dc out') == n_out
+
+
+def test_results_page_says_m7_does_not_beat_text():
+    """Phrase M7 : AUC-ROC au-dessus de 0,5, mais pas mieux que le texte seul (écart apparié qui
+    contient zéro, lu dans les JSON)."""
+    t = load().txt
+    texts = " ".join(md.value for md in run_page("resultats").markdown)
+    assert "M7 en fait partie, mais il ne bat pas le texte seul" in texts
+    assert t["m7_minus_text"] in texts and "qui contient zéro" in texts

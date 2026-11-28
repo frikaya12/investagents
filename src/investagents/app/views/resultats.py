@@ -35,8 +35,9 @@ ui.dot_chart("aucpr", [{"label": x["short"], "sub": f"{x['desc']} · {x['sample'
              aria="AUC-PR de chaque modèle face au hasard de son échantillon")  # fmt: skip
 ui.takeaway(f"Tous les modèles restent proches de leur taux de base. Seul le texte du dossier "
             f"(M1-texte, {num(r['m1t_aucpr']['value'])}, et M6, M7 qui le contiennent) "
-            "s'en écarte nettement. Dernière ligne, le coffre-fort : M1 y retombe au niveau du "
-            "hasard.")
+            "s'en écarte nettement ; M7 ne bat pas pour autant le texte seul (écart apparié "
+            f"{t['m7_minus_text']}, qui contient zéro). Dernière ligne, le coffre-fort : M1 y "
+            "retombe au niveau du hasard.")
 
 # --- 2. Coffre-fort ---
 st.subheader("Le coffre-fort : des projets neufs, ouverts une seule fois à la fin")
@@ -90,7 +91,9 @@ ui.show(ui.layout(fig, height=430))
 yes = ", ".join(n for (n, _), a in zip(roc, above, strict=True) if a)
 no = ", ".join(n for (n, _), a in zip(roc, above, strict=True) if not a)
 ui.takeaway(f"Au mieux {t['roc_max']} : le classement reste modeste. Intervalle au-dessus du "
-            f"hasard : {yes}. Pas distinguable du hasard : {no}. Chaque modèle est mesuré sur son "
+            f"hasard : {yes}. M7 en fait partie, mais il ne bat pas le texte seul : écart apparié "
+            f"{t['m7_minus_text']}, qui contient zéro. Pas distinguable du hasard : {no}. "
+            "Chaque modèle est mesuré sur son "
             "propre échantillon : pour comparer deux modèles, voir les écarts appariés plus bas.")
 with st.expander("Voir le tableau des AUC-ROC"):
     st.dataframe(pd.DataFrame([{"modèle": n, "AUC-ROC": round(d["value"], 3),

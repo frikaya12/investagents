@@ -231,19 +231,19 @@ corrigeant les erreurs des précédents [10] ; l'implémentation par histogramme
 suit LightGBM [11].</p>
 <p><strong>3.4 Calibration de Platt.</strong> Une probabilité est « calibrée » si, parmi les projets annoncés à
 20 % de risque, environ 20 % échouent. La <a class="gl" id="ref-g-calibration-de-platt" href="#g-calibration-de-platt">calibration de Platt</a> ajuste une régression logistique
-sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> mesure
-l'écart restant [14].</p>
+sur le score du modèle [12] ; nous l'apprenons sur la validation seulement. L'<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> mesure
+l'écart restant [13].</p>
 <p><strong>3.5 AUC-PR, AUC-ROC et bootstrap.</strong> L'<a class="gl" id="ref-g-auc-roc" href="#g-auc-roc">AUC-ROC</a> mesure la probabilité qu'un projet en échec soit
-classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'<a class="gl" id="ref-g-auc-pr-1" href="#g-auc-pr">AUC-PR</a> résume la précision parmi
+classé plus risqué qu'un projet réussi (0,5 = hasard) [14]. L'<a class="gl" id="ref-g-auc-pr-1" href="#g-auc-pr">AUC-PR</a> résume la précision parmi
 les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
-vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
+vaut le taux de base pour un classement au hasard [15, 16]. Les intervalles de confiance et les
 <a class="gl" id="ref-g-ecart-apparie" href="#g-ecart-apparie">écarts appariés</a> sont obtenus par <a class="gl" id="ref-g-intervalle-de-confiance-bootstrap" href="#g-intervalle-de-confiance-bootstrap">bootstrap</a> :
-on rééchantillonne les projets avec remise [18].</p>
+on rééchantillonne les projets avec remise [17].</p>
 <p><strong>3.6 Sac à dos et CP-SAT.</strong> Choisir des projets de coûts différents sous un budget est un
-problème de <a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">sac à dos</a> [19] ; nous le résolvons exactement avec le solveur
-CP-SAT d'OR-Tools [20], avec un plafond par pays.</p>
+problème de <a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">sac à dos</a> [18] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [19], avec un plafond par pays.</p>
 <p><strong>3.7 Critères OCDE-CAD.</strong> Les <a class="gl" id="ref-g-criteres-ocde-cad-1" href="#g-criteres-ocde-cad">critères OCDE-CAD</a> (pertinence, cohérence, efficacité, efficience,
-impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+impact, durabilité) structurent l'évaluation des projets de développement. Notre comité en
 retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
 risque, impact et durabilité.</p>
 <h2 id="s-4">4. Méthodologie : données</h2>
@@ -982,45 +982,51 @@ code.</li>
 <li>Code du projet : licence MIT.</li>
 </ul>
 <h2 id="s-17">17. Références</h2>
+<p><em>Chaque référence a été vérifiée le 28 novembre 2026 sur la page arXiv, la page de l'éditeur ou le
+registre officiel des DOI (Crossref).</em></p>
 <ol>
 <li>Irving, G., Christiano, P., Amodei, D. (2018). <em>AI safety via debate</em>. arXiv:1805.00899.</li>
 <li>Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). <em>Improving Factuality and
 Reasoning in Language Models through Multiagent Debate</em>. arXiv:2305.14325.</li>
-<li>Liang, T. et al. (2023). <em>Encouraging Divergent Thinking in Large Language Models through
-Multi-Agent Debate</em>. arXiv:2305.19118.</li>
+<li>Liang, T. et al. (2024). <em>Encouraging Divergent Thinking in Large Language Models through
+Multi-Agent Debate</em>. EMNLP 2024 (conférence principale). arXiv:2305.19118.</li>
 <li>Zheng, L. et al. (2023). <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em>. NeurIPS
-2023 (Datasets and Benchmarks). arXiv:2306.05685.</li>
-<li>Wang, L. et al. (2024). <em>A Survey on Large Language Model based Autonomous Agents</em>. Frontiers
-of Computer Science. arXiv:2308.11432.</li>
-<li>DIALECTIC (dépôt GitHub, licence MIT) : github.com/pantageepapa/DIALECTIC.</li>
+2023, Datasets and Benchmarks Track. arXiv:2306.05685.</li>
+<li>Wang, L. et al. (2024). <em>A survey on large language model based autonomous agents</em>. Frontiers
+of Computer Science, 18(6), 186345. DOI 10.1007/s11704-024-40231-1.</li>
+<li>DIALECTIC, <em>Agent pipeline for the startup evaluation</em> (dépôt GitHub, licence MIT) :
+github.com/pantageepapa/DIALECTIC.</li>
 <li>Sparck Jones, K. (1972). <em>A statistical interpretation of term specificity and its application
-in retrieval</em>. Journal of Documentation, 28(1).</li>
+in retrieval</em>. Journal of Documentation, 28(1), 11–21. DOI 10.1108/eb026526.</li>
 <li>Salton, G., Buckley, C. (1988). <em>Term-weighting approaches in automatic text retrieval</em>.
-Information Processing &amp; Management, 24(5), 513–523.</li>
-<li>Hastie, T., Tibshirani, R., Friedman, J. (2009). <em>The Elements of Statistical Learning</em>, 2e
-édition. Springer.</li>
-<li>Friedman, J. H. (2001). <em>Greedy function approximation: a gradient boosting machine</em>. Annals of
-Statistics, 29(5), 1189–1232.</li>
-<li>Ke, G. et al. (2017). <em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</em>. NeurIPS
-2017.</li>
-<li>Platt, J. (1999). <em>Probabilistic outputs for support vector machines and comparisons to
-regularized likelihood methods</em>. Advances in Large Margin Classifiers, MIT Press.</li>
+Information Processing &amp; Management, 24(5), 513–523. DOI 10.1016/0306-4573(88)90021-0.</li>
+<li>Hastie, T., Tibshirani, R., Friedman, J. (2009). <em>The Elements of Statistical Learning</em>.
+Springer Series in Statistics, Springer New York. DOI 10.1007/978-0-387-84858-7.</li>
+<li>Friedman, J. H. (2001). <em>Greedy function approximation: A gradient boosting machine</em>. The
+Annals of Statistics, 29(5), 1189–1232. DOI 10.1214/aos/1013203451.</li>
+<li>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y. (2017).
+<em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</em>. Advances in Neural Information
+Processing Systems 30 (NIPS 2017).</li>
 <li>Niculescu-Mizil, A., Caruana, R. (2005). <em>Predicting good probabilities with supervised
-learning</em>. ICML 2005.</li>
+learning</em>. Proceedings of the 22nd International Conference on Machine Learning (ICML 2005),
+625–632. DOI 10.1145/1102351.1102430.</li>
 <li>Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). <em>On Calibration of Modern Neural
-Networks</em>. ICML 2017.</li>
+Networks</em>. Proceedings of the 34th International Conference on Machine Learning, PMLR 70,
+1321–1330. arXiv:1706.04599.</li>
 <li>Fawcett, T. (2006). <em>An introduction to ROC analysis</em>. Pattern Recognition Letters, 27(8),
-861–874.</li>
+861–874. DOI 10.1016/j.patrec.2005.10.010.</li>
 <li>Davis, J., Goadrich, M. (2006). <em>The relationship between Precision-Recall and ROC curves</em>.
-ICML 2006.</li>
-<li>Saito, T., Rehmsmeier, M. (2015). <em>The precision-recall plot is more informative than the ROC
-plot when evaluating binary classifiers on imbalanced datasets</em>. PLoS ONE, 10(3), e0118432.</li>
-<li>Efron, B., Tibshirani, R. J. (1993). <em>An Introduction to the Bootstrap</em>. Chapman &amp; Hall.</li>
-<li>Kellerer, H., Pferschy, U., Pisinger, D. (2004). <em>Knapsack Problems</em>. Springer.</li>
-<li>Perron, L., Didier, F. <em>CP-SAT</em>, Google OR-Tools : developers.google.com/optimization.</li>
-<li>OCDE, Comité d'aide au développement (2019). <em>Better Criteria for Better Evaluation: Revised
-Evaluation Criteria Definitions and Principles for Use</em>. OCDE/CAD, Réseau sur l'évaluation du
-développement.</li>
+Proceedings of the 23rd International Conference on Machine Learning (ICML 2006), 233–240.
+DOI 10.1145/1143844.1143874.</li>
+<li>Saito, T., Rehmsmeier, M. (2015). <em>The Precision-Recall Plot Is More Informative than the ROC
+Plot When Evaluating Binary Classifiers on Imbalanced Datasets</em>. PLoS ONE, 10(3), e0118432.
+DOI 10.1371/journal.pone.0118432.</li>
+<li>Efron, B., Tibshirani, R. J. (1994). <em>An Introduction to the Bootstrap</em>. Chapman and Hall/CRC.
+DOI 10.1201/9780429246593.</li>
+<li>Kellerer, H., Pferschy, U., Pisinger, D. (2004). <em>Knapsack Problems</em>. Springer Berlin
+Heidelberg. DOI 10.1007/978-3-540-24777-7.</li>
+<li>Google OR-Tools, <em>CP-SAT Solver</em> (documentation officielle) :
+developers.google.com/optimization/cp/cp_solver, consultée le 28 novembre 2026.</li>
 </ol>
 <p>Données : World Bank Independent Evaluation Group, <em>Project Performance Ratings</em> (CC BY 4.0) ;
 World Bank Projects API et Documents &amp; Reports API ; relevés de prêts IDA et IBRD (Banque

@@ -30,13 +30,12 @@ au texte complet pour prédire.*
 
 ## À dire si on me pousse
 
-- **Sélection** : {{pf25_share}} de projets réussis contre {{pf25_random}} pour le hasard (même pool) ;
-  instable selon le pool ({{bt_text}} sans {{bt_pool_gap}} projets).
+- **Sélection** : {{pf25_share}} de projets réussis contre {{pf25_random}} pour le hasard (même pool,
+  1 000 tirages, {{pf25_p}}) ; instable selon le pool ({{bt_text}} sans {{bt_pool_gap}} projets).
 - **Pays** : retirer les noms de pays ne change presque rien ({{e_diff_aucpr}}).
 - **Agents + texte** : notes {{m4_minus_text}}, facteurs {{m6_minus_text}} : rien de mesurable.
 
 ## À ne jamais dire
 
 - « Les agents prédisent mieux. »
-- « p ≤ 0,001 » ou toute valeur p : je compare au hasard sur le même échantillon, avec un intervalle.
 - Un chiffre de hasard sans dire de quel échantillon il vient.

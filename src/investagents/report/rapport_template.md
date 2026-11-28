@@ -138,22 +138,22 @@ suit LightGBM [11].
 
 **3.4 Calibration de Platt.** Une probabilité est « calibrée » si, parmi les projets annoncés à
 20 % de risque, environ 20 % échouent. La [[calibration de Platt]] ajuste une régression logistique
-sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'[[ECE]] mesure
-l'écart restant [14].
+sur le score du modèle [12] ; nous l'apprenons sur la validation seulement. L'[[ECE]] mesure
+l'écart restant [13].
 
 **3.5 AUC-PR, AUC-ROC et bootstrap.** L'[[AUC-ROC]] mesure la probabilité qu'un projet en échec soit
-classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'[[AUC-PR]] résume la précision parmi
+classé plus risqué qu'un projet réussi (0,5 = hasard) [14]. L'[[AUC-PR]] résume la précision parmi
 les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
-vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
+vaut le taux de base pour un classement au hasard [15, 16]. Les intervalles de confiance et les
 [[écart apparié|écarts appariés]] sont obtenus par [[intervalle de confiance bootstrap|bootstrap]] :
-on rééchantillonne les projets avec remise [18].
+on rééchantillonne les projets avec remise [17].
 
 **3.6 Sac à dos et CP-SAT.** Choisir des projets de coûts différents sous un budget est un
-problème de [[sac à dos (CP-SAT)|sac à dos]] [19] ; nous le résolvons exactement avec le solveur
-CP-SAT d'OR-Tools [20], avec un plafond par pays.
+problème de [[sac à dos (CP-SAT)|sac à dos]] [18] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [19], avec un plafond par pays.
 
 **3.7 Critères OCDE-CAD.** Les [[critères OCDE-CAD]] (pertinence, cohérence, efficacité, efficience,
-impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+impact, durabilité) structurent l'évaluation des projets de développement. Notre comité en
 retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
 risque, impact et durabilité.
 
@@ -611,44 +611,51 @@ Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir `kaggle/blocC/` et
 
 ## 17. Références
 
+*Chaque référence a été vérifiée le 28 novembre 2026 sur la page arXiv, la page de l'éditeur ou le
+registre officiel des DOI (Crossref).*
+
 1. Irving, G., Christiano, P., Amodei, D. (2018). *AI safety via debate*. arXiv:1805.00899.
 2. Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). *Improving Factuality and
    Reasoning in Language Models through Multiagent Debate*. arXiv:2305.14325.
-3. Liang, T. et al. (2023). *Encouraging Divergent Thinking in Large Language Models through
-   Multi-Agent Debate*. arXiv:2305.19118.
+3. Liang, T. et al. (2024). *Encouraging Divergent Thinking in Large Language Models through
+   Multi-Agent Debate*. EMNLP 2024 (conférence principale). arXiv:2305.19118.
 4. Zheng, L. et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*. NeurIPS
-   2023 (Datasets and Benchmarks). arXiv:2306.05685.
-5. Wang, L. et al. (2024). *A Survey on Large Language Model based Autonomous Agents*. Frontiers
-   of Computer Science. arXiv:2308.11432.
-6. DIALECTIC (dépôt GitHub, licence MIT) : github.com/pantageepapa/DIALECTIC.
+   2023, Datasets and Benchmarks Track. arXiv:2306.05685.
+5. Wang, L. et al. (2024). *A survey on large language model based autonomous agents*. Frontiers
+   of Computer Science, 18(6), 186345. DOI 10.1007/s11704-024-40231-1.
+6. DIALECTIC, *Agent pipeline for the startup evaluation* (dépôt GitHub, licence MIT) :
+   github.com/pantageepapa/DIALECTIC.
 7. Sparck Jones, K. (1972). *A statistical interpretation of term specificity and its application
-   in retrieval*. Journal of Documentation, 28(1).
+   in retrieval*. Journal of Documentation, 28(1), 11–21. DOI 10.1108/eb026526.
 8. Salton, G., Buckley, C. (1988). *Term-weighting approaches in automatic text retrieval*.
-   Information Processing & Management, 24(5), 513–523.
-9. Hastie, T., Tibshirani, R., Friedman, J. (2009). *The Elements of Statistical Learning*, 2e
-   édition. Springer.
-10. Friedman, J. H. (2001). *Greedy function approximation: a gradient boosting machine*. Annals of
-    Statistics, 29(5), 1189–1232.
-11. Ke, G. et al. (2017). *LightGBM: A Highly Efficient Gradient Boosting Decision Tree*. NeurIPS
-    2017.
-12. Platt, J. (1999). *Probabilistic outputs for support vector machines and comparisons to
-    regularized likelihood methods*. Advances in Large Margin Classifiers, MIT Press.
-13. Niculescu-Mizil, A., Caruana, R. (2005). *Predicting good probabilities with supervised
-    learning*. ICML 2005.
-14. Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). *On Calibration of Modern Neural
-    Networks*. ICML 2017.
-15. Fawcett, T. (2006). *An introduction to ROC analysis*. Pattern Recognition Letters, 27(8),
-    861–874.
-16. Davis, J., Goadrich, M. (2006). *The relationship between Precision-Recall and ROC curves*.
-    ICML 2006.
-17. Saito, T., Rehmsmeier, M. (2015). *The precision-recall plot is more informative than the ROC
-    plot when evaluating binary classifiers on imbalanced datasets*. PLoS ONE, 10(3), e0118432.
-18. Efron, B., Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
-19. Kellerer, H., Pferschy, U., Pisinger, D. (2004). *Knapsack Problems*. Springer.
-20. Perron, L., Didier, F. *CP-SAT*, Google OR-Tools : developers.google.com/optimization.
-21. OCDE, Comité d'aide au développement (2019). *Better Criteria for Better Evaluation: Revised
-    Evaluation Criteria Definitions and Principles for Use*. OCDE/CAD, Réseau sur l'évaluation du
-    développement.
+   Information Processing & Management, 24(5), 513–523. DOI 10.1016/0306-4573(88)90021-0.
+9. Hastie, T., Tibshirani, R., Friedman, J. (2009). *The Elements of Statistical Learning*.
+   Springer Series in Statistics, Springer New York. DOI 10.1007/978-0-387-84858-7.
+10. Friedman, J. H. (2001). *Greedy function approximation: A gradient boosting machine*. The
+    Annals of Statistics, 29(5), 1189–1232. DOI 10.1214/aos/1013203451.
+11. Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y. (2017).
+    *LightGBM: A Highly Efficient Gradient Boosting Decision Tree*. Advances in Neural Information
+    Processing Systems 30 (NIPS 2017).
+12. Niculescu-Mizil, A., Caruana, R. (2005). *Predicting good probabilities with supervised
+    learning*. Proceedings of the 22nd International Conference on Machine Learning (ICML 2005),
+    625–632. DOI 10.1145/1102351.1102430.
+13. Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). *On Calibration of Modern Neural
+    Networks*. Proceedings of the 34th International Conference on Machine Learning, PMLR 70,
+    1321–1330. arXiv:1706.04599.
+14. Fawcett, T. (2006). *An introduction to ROC analysis*. Pattern Recognition Letters, 27(8),
+    861–874. DOI 10.1016/j.patrec.2005.10.010.
+15. Davis, J., Goadrich, M. (2006). *The relationship between Precision-Recall and ROC curves*.
+    Proceedings of the 23rd International Conference on Machine Learning (ICML 2006), 233–240.
+    DOI 10.1145/1143844.1143874.
+16. Saito, T., Rehmsmeier, M. (2015). *The Precision-Recall Plot Is More Informative than the ROC
+    Plot When Evaluating Binary Classifiers on Imbalanced Datasets*. PLoS ONE, 10(3), e0118432.
+    DOI 10.1371/journal.pone.0118432.
+17. Efron, B., Tibshirani, R. J. (1994). *An Introduction to the Bootstrap*. Chapman and Hall/CRC.
+    DOI 10.1201/9780429246593.
+18. Kellerer, H., Pferschy, U., Pisinger, D. (2004). *Knapsack Problems*. Springer Berlin
+    Heidelberg. DOI 10.1007/978-3-540-24777-7.
+19. Google OR-Tools, *CP-SAT Solver* (documentation officielle) :
+    developers.google.com/optimization/cp/cp_solver, consultée le 28 novembre 2026.
 
 Données : World Bank Independent Evaluation Group, *Project Performance Ratings* (CC BY 4.0) ;
 World Bank Projects API et Documents & Reports API ; relevés de prêts IDA et IBRD (Banque
