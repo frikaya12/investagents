@@ -5,9 +5,7 @@ arguments qui s'écrivent, traits d'ambre vers les phrases citées, tampon « ci
 bouton « Révéler l'issue réelle ». Aucun appel au LLM. L'issue IEG reste cachée jusqu'au bouton.
 """
 
-import json
 import random
-import re
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -32,22 +30,6 @@ cites = data.factor_citations()
 st.title("Fiche projet")
 ui.intro("Un vrai projet de la Banque mondiale (validation 2008–2011). Rejouez le débat des agents "
          "sur son dossier, puis révélez ce qui s'est réellement passé.")  # fmt: skip
-
-
-def json_for_script(obj) -> str:
-    """JSON à insérer dans un script : « < » échappé (jamais de balise dans les données)."""
-    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")
-
-
-SCRIPT_RE = re.compile(r"(<script>)(.*?)(</script>)", re.S)
-
-
-def safe_script(html: str) -> str:
-    """st.html nettoie le HTML avec DOMPurify, qui supprime un script dont le texte ressemble à des
-    balises (« <span… » dans les chaînes JavaScript). On écrit donc ces « < » sous la forme
-    équivalente « \\x3c », valable dans les chaînes JavaScript."""
-    fix = re.compile(r"<(?=[/A-Za-z!])")
-    return SCRIPT_RE.sub(lambda g: g.group(1) + fix.sub(r"\\x3c", g.group(2)) + g.group(3), html)
 
 
 def label(k: str) -> str:
@@ -86,9 +68,9 @@ NOTE = (f"Un seul dossier ne prouve rien : sur l'ensemble du test, les notes du 
 payload = replay_payload(recs[key], row, CRITERIA_FR)
 html = (Path(__file__).parents[1] / "replay.html").read_text(encoding="utf-8")
 html = (html.replace("__ROOT__", f"rp-{key}")
-        .replace("__DATA__", json_for_script(payload))
-        .replace("__NOTE__", json_for_script(NOTE)))  # fmt: skip
-html = safe_script(html)
+        .replace("__DATA__", ui.json_for_script(payload))
+        .replace("__NOTE__", ui.json_for_script(NOTE)))  # fmt: skip
+html = ui.safe_script(html)
 st.html(html, unsafe_allow_javascript=True)
 
 # --- 1. ML : jauge ; 2. Juge : radar ---

@@ -23,29 +23,20 @@ ui.intro("Tous les modèles mesurés une seule fois sur des projets qu'ils n'ava
 # --- 1. AUC-PR des modèles ---
 st.subheader("Qui prédit l'échec ? AUC-PR de chaque modèle")
 rows = chart_auc(m)
-fig = go.Figure()
-names = [f"{x['short']} · {x['desc']}" for x in rows]
-colors = [ui.ORANGE if "coffre" in x["short"] else ui.BLUE for x in rows]
-fig.add_trace(go.Scatter(
-    x=[x["base"] for x in rows], y=names, mode="markers", name="taux de base (hasard)",
-    marker={"symbol": "line-ns", "size": 18, "line": {"width": 3, "color": ui.GREY}},
-    hovertemplate="hasard : %{x:.3f}<extra></extra>",
-))  # fmt: skip
-fig.add_trace(go.Scatter(
-    x=[x["value"] for x in rows], y=names, mode="markers", name="AUC-PR (IC 95 %)",
-    marker={"size": 12, "color": colors, "line": {"width": 2, "color": "white"}},
-    error_x={"type": "data", "symmetric": False, "array": [x["hi"] - x["value"] for x in rows],
-             "arrayminus": [x["value"] - x["lo"] for x in rows], "color": ui.BLUE, "thickness": 2},
-    customdata=[[x["lo"], x["hi"], x["n"], x["sample"]] for x in rows],
-    hovertemplate="%{y}<br>AUC-PR %{x:.3f} [%{customdata[0]:.3f} ; %{customdata[1]:.3f}]"
-                  "<br>%{customdata[3]}, n = %{customdata[2]}<extra></extra>",
-))  # fmt: skip
-fig.update_yaxes(autorange="reversed")
-fig.update_xaxes(title="AUC-PR (classe « échec »)", range=[0.1, 0.45], tickformat=".2f")
-ui.show(ui.layout(fig, height=430))
+st.caption("Chaque ligne est mesurée sur son propre échantillon : le trait pointillé est le hasard "
+           "de cet échantillon (la part d'échecs). Point plein ambre : intervalle de confiance "
+           "entièrement au-dessus du hasard. À l'arrivée, chaque point part du hasard et glisse "
+           "jusqu'à sa valeur.")  # fmt: skip
+ui.dot_chart("aucpr", [{"label": x["short"], "sub": f"{x['desc']} · {x['sample']}",
+                        "value": x["value"], "lo": x["lo"], "hi": x["hi"], "base": x["base"],
+                        "n": x["n"]} for x in rows],
+             zero=False, vmin=0.10, vmax=0.45, ticks=[0.1, 0.2, 0.3, 0.4],
+             xlabel="AUC-PR au test (classe « échec »), IC 95 %", measure="AUC-PR",
+             aria="AUC-PR de chaque modèle face au hasard de son échantillon")  # fmt: skip
 ui.takeaway(f"Tous les modèles restent proches de leur taux de base. Seul le texte du dossier "
-            f"(M1-texte, {num(r['m1t_aucpr']['value'])}, et M6 qui le contient) s'en écarte "
-            "nettement. En orange, le coffre-fort : M1 y retombe au niveau du hasard.")
+            f"(M1-texte, {num(r['m1t_aucpr']['value'])}, et M6, M7 qui le contiennent) "
+            "s'en écarte nettement. Dernière ligne, le coffre-fort : M1 y retombe au niveau du "
+            "hasard.")
 
 # --- 2. Coffre-fort ---
 st.subheader("Le coffre-fort : des projets neufs, ouverts une seule fois à la fin")
@@ -79,7 +70,7 @@ roc = [(name, r[k]) for name, k in ROC_ROWS]
 above = [d["ci_low"] > 0.5 for _, d in roc]
 fig = go.Figure(go.Scatter(
     x=[d["value"] for _, d in roc], y=[n for n, _ in roc], mode="markers", showlegend=False,
-    marker={"size": 12, "color": [ui.ORANGE if "coffre" in n else (ui.BLUE if a else "white")
+    marker={"size": 12, "color": [ui.AMBER if "coffre" in n else (ui.BLUE if a else ui.INK_BG)
                                   for (n, _), a in zip(roc, above, strict=True)],
             "line": {"width": 2, "color": [ui.BLUE if a else ui.GREY for a in above]}},
     error_x={"type": "data", "symmetric": False,
@@ -130,23 +121,14 @@ ui.takeaway(f"Sans noms de pays : {num(r['e_nc_aucpr']['value'])} contre "
 # --- 3. Écarts appariés ---
 st.subheader("Qu'est-ce qui apporte vraiment quelque chose ? Écarts appariés")
 d = chart_diffs(m)
-sure = [x["lo"] > 0 for x in d]
-fig = go.Figure(go.Scatter(
-    x=[x["value"] for x in d], y=[f"{x['label']} · {x['question']}" for x in d], mode="markers",
-    marker={"size": 12, "color": [ui.BLUE if s_ else "white" for s_ in sure],
-            "line": {"width": 2, "color": [ui.BLUE if s_ else ui.GREY for s_ in sure]}},
-    error_x={"type": "data", "symmetric": False, "array": [x["hi"] - x["value"] for x in d],
-             "arrayminus": [x["value"] - x["lo"] for x in d], "color": ui.GREY, "thickness": 2},
-    customdata=[[x["lo"], x["hi"]] for x in d], showlegend=False,
-    hovertemplate="%{y}<br>écart %{x:+.3f} [%{customdata[0]:.3f} ; %{customdata[1]:.3f}]"
-                  "<extra></extra>",
-))  # fmt: skip
-fig.add_vline(x=0, line={"color": ui.INK2, "width": 1.5})
-fig.update_yaxes(autorange="reversed")
-fig.update_xaxes(title="Écart d'AUC-PR (IC 95 %) — point plein : intervalle au-dessus de 0",
-                 tickformat="+.2f")  # fmt: skip
-ui.show(ui.layout(fig, height=420))
-ui.takeaway(f"Trois apports sont démontrés (point plein) : M1 sur le hasard, le texte sur M1 "
+st.caption("Deux modèles comparés sur exactement les mêmes projets. Si l'intervalle franchit zéro, "
+           "l'apport n'est pas mesurable. À l'arrivée, chaque écart part de zéro.")  # fmt: skip
+ui.dot_chart("ecarts", [{"label": x["label"], "sub": x["question"], "value": x["value"],
+                         "lo": x["lo"], "hi": x["hi"]} for x in d],
+             zero=True, vmin=-0.10, vmax=0.12, ticks=[-0.1, -0.05, 0, 0.05, 0.1], signed=True,
+             xlabel="Écart d'AUC-PR (IC 95 %) · 0 = aucun apport", measure="écart",
+             aria="Écarts appariés d'AUC-PR")  # fmt: skip
+ui.takeaway(f"Trois apports sont démontrés (point plein ambre) : M1 sur le hasard, le texte sur M1 "
             f"({t['m1t_minus_m1']}), les facteurs extraits sur le hasard ({t['m5_minus_m0']}). "
             "Aucun apport des agents en plus du texte ne l'est : M4, M6 et M7 touchent zéro.")
 
@@ -183,13 +165,13 @@ ui.takeaway("Les points suivent à peu près la diagonale : quand le modèle ann
 st.subheader("Le portefeuille choisi bat-il le hasard ?")
 rd = data.random_draws()
 draws = np.array(rd["count_share"])
-fig = go.Figure(go.Histogram(x=draws, nbinsx=30, marker={"color": "#cfd6df"},
+fig = go.Figure(go.Histogram(x=draws, nbinsx=30, marker={"color": ui.RULE},
                              name="1 000 portefeuilles au hasard",
                              hovertemplate="%{x:.1%} : %{y} tirages<extra></extra>"))  # fmt: skip
 ours = r["pf25"]["count_share_satisfactory"]
 m0 = r["pf25_m0"]["count_share_satisfactory"]
-fig.add_vline(x=ours, line={"color": ui.BLUE, "width": 3},
-              annotation={"text": f"notre portefeuille {pct(ours)}", "font": {"color": ui.BLUE}})
+fig.add_vline(x=ours, line={"color": ui.AMBER, "width": 3},
+              annotation={"text": f"notre portefeuille {pct(ours)}", "font": {"color": ui.AMBER}})
 fig.add_vline(x=m0, line={"color": ui.GREY, "width": 2, "dash": "dash"},
               annotation={"text": f"contrôle M0 {pct(m0)}", "font": {"color": ui.INK2}},
               annotation_position="top left")  # fmt: skip

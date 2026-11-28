@@ -194,3 +194,22 @@ def test_limits_page_shows_limits_9_to_11():
                   "Variables de secteur et variables non utilisées"):  # fmt: skip
         assert words in texts
     assert " ".join(t["sec_missing_old"].split()) in texts
+
+
+def test_decision_cards_show_entering_and_leaving_projects():
+    """Bouger α recompose le portefeuille : les cartes qui entrent et sortent sont comptées, et la
+    mention « Fragile » (pool voisin) est affichée avec le chiffre lu dans les JSON."""
+    import re
+
+    t = load().txt
+    at = run_page("decision")
+    first = " ".join(md.value for md in at.markdown)
+    assert "vient d'entrer (0)" in first
+    assert any("Fragile" in c.value and t["bt_text"] in c.value for c in at.caption)
+    at.slider[0].set_value(0.2).run()
+    assert not at.exception
+    page = " ".join(md.value for md in at.markdown)
+    n_in = int(re.search(r"vient d'entrer \((\d+)\)", page).group(1))
+    n_out = int(re.search(r"vient de sortir \((\d+)\)", page).group(1))
+    assert n_in > 0 and n_out > 0
+    assert page.count('class="dc in') == n_in and page.count('class="dc out') == n_out
