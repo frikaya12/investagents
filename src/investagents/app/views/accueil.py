@@ -1,4 +1,9 @@
-"""Page Accueil : le problème en 10 secondes, 3 chiffres clés, pipeline, résumé."""
+"""Page Accueil : un hero plein écran (la question, la réponse honnête, trois grands chiffres),
+puis le parcours de la démo en 5 étapes cliquables.
+
+Chaque chiffre vient de report/metrics.py (les JSON de résultats) ; le hasard est toujours celui
+de l'échantillon du chiffre. Aucune valeur p.
+"""
 
 import streamlit as st
 
@@ -6,84 +11,65 @@ from investagents.app import data, ui
 from investagents.report.metrics import num
 
 m = data.metrics()
-t, r = m.txt, m.raw
+r = m.raw
+t = {k: ui.thin(v) for k, v in m.txt.items()}
 
-st.title("Des agents d'IA peuvent-ils aider à choisir les projets à financer ?")
-ui.intro(
-    f"La Banque mondiale finance des milliers de projets de développement ; {t['fail_census']} "
-    "des projets de notre recensement sont jugés en échec une fois terminés. Nous avons fait "
-    "lire à des agents d'IA les "
-    "dossiers écrits "
-    "<b>avant</b> le financement, puis vérifié leurs avis sur les vrais résultats."
-)
-
-c1, c2, c3 = st.columns(3)
-c1.metric(
-    "Projets réussis dans le portefeuille choisi",
-    t["pf25_share"],
-    help=ui.gloss("sac à dos (CP-SAT)"),
-    border=True,
-)
-c1.caption(f"contre {t['pf25_random']} pour un portefeuille tiré au hasard ({t['pf25_p']}), "
-           "même budget (25 %), test 2012–2017. **Fragile :** "
-           f"{t['bt_text']} sur un pool voisin ({t['bt_pool_gap']} projets de moins), même "
-           "modèle.")  # fmt: skip
-c2.metric(
-    "Le texte du dossier prédit l'échec… un peu",
-    num(r["m1t_aucpr"]["value"]),
-    help=ui.gloss("AUC-PR"),
-    border=True,
-)
-c2.caption(f"AUC-PR de M1-texte, contre {t['base_test_text']} pour le hasard : signal réel mais "
-           "faible.")  # fmt: skip
-c3.metric(
-    "Citations vérifiées mot pour mot",
-    t["com_quotes_pct"],
-    help=ui.gloss("citation vérifiée"),
-    border=True,
-)
-c3.caption(f"{t['com_quotes']} citations vérifiées en Python ; {t['rec_recognized']} projet "
-           "reconnu de mémoire par le LLM.")  # fmt: skip
+with st.container(key="ia-pagetitle"):  # titre de page masqué (le hero le remplace)
+    st.title("Accueil", anchor=False)
 
 st.markdown(
-    '<div class="ia-message">« Le ML prédit faiblement ; '
-    "les agents justifient chaque décision avec des sources vérifiées et extraient des "
-    "facteurs de risque lisibles et prédictifs, mais "
-    "n'ajoutent rien au texte complet. »</div>",
+    f"""
+<section class="ia-hero">
+  <div class="ia-label">Projet de machine learning · sujet n°10 · {t['n_exploitable']} projets réels</div>
+  <h1>Des agents d'IA savent-ils <em>choisir</em> les projets à financer&nbsp;?</h1>
+  <div class="ia-qa">
+    <div><div class="ia-label">La question</div>
+      <p>La Banque mondiale finance des milliers de projets&nbsp;; {t['fail_census']} échouent selon
+      l'évaluation indépendante faite à la fin. Un comité d'agents d'IA qui lit le dossier écrit
+      <strong>avant</strong> le financement les classe-t-il mieux qu'un modèle de machine learning&nbsp;?</p></div>
+    <div><div class="ia-label">La réponse</div>
+      <p><strong>Non pour prédire.</strong> Les notes du comité ne repèrent pas les échecs.
+      <strong>Oui pour expliquer&nbsp;:</strong> chaque note s'appuie sur des phrases du dossier,
+      vérifiées mot pour mot par Python ({t['com_quotes_pct']}).</p></div>
+  </div>
+  <div class="ia-bigs">
+    <div class="ia-big"><div class="n">{ui.thin(num(r['m1t_aucpr']['value']))}</div>
+      <div class="t">Le texte du dossier repère un peu les échecs</div>
+      <div class="s">AUC-PR du modèle texte au test · hasard sur ces projets&nbsp;: <span class="ia-mono">{t['base_test_text']}</span></div></div>
+    <div class="ia-big neg"><div class="n">{num(r['c_m3_aucpr']['value'])}</div>
+      <div class="t">Les notes du comité, non</div>
+      <div class="s">AUC-PR des 5 notes du Juge · hasard sur ces projets&nbsp;: <span class="ia-mono">{t['c_base']}</span></div></div>
+    <div class="ia-big"><div class="n">{t['pf25_share']}</div>
+      <div class="t">de projets réussis dans le portefeuille choisi</div>
+      <div class="s">hasard (même pool)&nbsp;: <span class="ia-mono">{t['pf25_random']}</span> ·
+      <strong>Fragile&nbsp;:</strong> {t['bt_text']} sur un pool voisin ({t['bt_pool_gap']} projets de moins)</div></div>
+  </div>
+</section>
+""",
     unsafe_allow_html=True,
 )
 
-st.subheader("Le chemin d'un projet, du dossier à la décision")
-steps = [
-    ("1 · Données", f"{t['n_exploitable']} projets : note IEG + dossier écrit avant l'approbation"),
-    ("2 · Anti-fuite", "documents datés avant l'approbation, noms masqués, coffre-fort"),
-    ("3 · ML", "M1 (chiffres), M1-texte (mots du dossier) : une probabilité de réussite"),
-    ("4 · Agents", "juges Pour / Contre sur 5 critères, extracteurs de 19 facteurs"),
-    ("5 · Sélection", "sac à dos sous budget, curseur α entre ML et comité"),
-]
-arrow = '<div class="ia-arrow">→</div>'
-st.markdown('<div class="ia-flow">' + arrow.join(ui.card(a, b) for a, b in steps) + "</div>",
-            unsafe_allow_html=True)  # fmt: skip
-st.page_link("views/fonctionnement.py", label="Voir chaque étape en détail", icon="🔎")
+st.markdown('<div class="ia-label">Le parcours de la démo</div>', unsafe_allow_html=True)
+st.subheader("Cinq étapes, dans l'ordre de la soutenance", anchor=False)
+STEPS = [
+    ("views/fiche.py", "1 · Un vrai dossier", "Rejouez le débat des agents, puis révélez l'issue réelle."),
+    ("views/fonctionnement.py", "2 · Comment ça marche", "Anti-fuite, machine learning, agents, sélection."),
+    ("views/resultats.py", "3 · Les résultats", "Chaque modèle face au hasard de son échantillon."),
+    ("views/decision.py", "4 · Décider sous budget", "Le curseur α entre machine learning et comité."),
+    ("views/limites.py", "5 · Les limites", "Le coffre-fort, le backtest fragile, le masquage."),
+]  # fmt: skip
+with st.container(key="ia-steps"):
+    cols = st.columns(5)
+    for col, (page, label, desc) in zip(cols, STEPS, strict=True):
+        col.page_link(page, label=label)
+        col.caption(desc)
 
-st.subheader("Le projet en 30 secondes")
 st.markdown(
-    f"""
-- **La question :** un comité d'agents d'IA classe-t-il les projets mieux qu'un modèle de machine
-  learning classique ?
-- **La réponse pour prédire : non.** Le meilleur prédicteur est le texte du dossier lui-même ;
-  les notes des juges ne prédisent pas l'échec, et rien de ce que font les agents n'ajoute au texte
-  ({t['m6_minus_text']} d'AUC-PR avec les facteurs extraits).
-- **La réponse pour décider : oui, pour expliquer.** Chaque note est justifiée par des phrases du
-  dossier, vérifiées ; 19 facteurs de risque lisibles sont extraits avec leur source.
-- **Sur des projets neufs (coffre-fort)**, le modèle à variables chiffrées tombe au niveau du
-  hasard : AUC-ROC {t['vault_m1_aucroc']}.
-"""
+    '<div class="ia-message">Le machine learning prédit faiblement&nbsp;; les agents justifient '
+    "chaque décision avec des sources vérifiées, mais n'ajoutent rien au texte complet pour "
+    "prédire.</div>",
+    unsafe_allow_html=True,
 )
-
-c1, c2 = st.columns(2)
-c1.page_link("views/fiche.py", label="Suivre un vrai projet : la fiche projet", icon="📄")
-c2.page_link("views/resultats.py", label="Voir tous les résultats", icon="📊")
 
 with st.expander("Résumé de présentation : chaque étape, sa métrique et ce qu'elle veut dire"):
     st.markdown(data.resume_prof())

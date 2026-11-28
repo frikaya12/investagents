@@ -58,7 +58,8 @@ STEPS = {
         "de réussite ; un curseur permet d'y mêler le jugement du comité.",
         f"Sac à dos exact OR-Tools CP-SAT, objectif figé Σ p × coût, une sélection par cohorte, "
         f"≤ 25 % du budget par pays. Test : {t['pf25']} de projets réussis contre "
-        f"{t['pf25_random']} au hasard ({t['pf25_p']}). Frontière α : α × p + (1 − α) × notes.",
+        f"{t['pf25_random']} en moyenne au hasard (même pool). "
+        "Frontière α : α × p + (1 − α) × notes.",
         "sac à dos (CP-SAT)",
     ),
 }

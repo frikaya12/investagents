@@ -44,6 +44,11 @@ extend-exclude = ["kaggle"]
 # E/F : erreurs de base ; I : tri des imports ; B : bugs fréquents ; UP : syntaxe Python moderne
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# blocs CSS / HTML de la démo : lignes longues assumées (sélecteurs et balises lisibles d'un bloc)
+"src/investagents/app/ui.py" = ["E501"]
+"src/investagents/app/views/accueil.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Les tests qui appellent les vraies API sont marqués « network » et exclus par défaut.

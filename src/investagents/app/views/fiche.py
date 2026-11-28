@@ -1,16 +1,20 @@
 """Fiche projet : un vrai projet de validation, vu par le ML et par chaque agent.
 
-L'issue IEG réelle n'est montrée qu'après le bouton « Révéler l'issue ».
+Moment fort : le replay du débat ENREGISTRÉ (replay.html, inséré par st.html sans iframe) :
+arguments qui s'écrivent, traits d'ambre vers les phrases citées, tampon « citations vérifiées »,
+bouton « Révéler l'issue réelle ». Aucun appel au LLM. L'issue IEG reste cachée jusqu'au bouton.
 """
 
+import json
 import random
-import time
+import re
+from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
 
 from investagents.app import data, ui
-from investagents.app.project_sheet import sheet
+from investagents.app.project_sheet import replay_payload, sheet
 from investagents.report.metrics import CRITERIA_FR, FACTOR_FR, pct
 
 FACTOR_LABELS = {**FACTOR_FR, "env_category": "Catégorie environnementale",
@@ -26,9 +30,24 @@ factors = data.factors_by_project()
 cites = data.factor_citations()
 
 st.title("Fiche projet")
-ui.intro("Un vrai projet de la Banque mondiale (validation 2008–2011), vu par le modèle de machine "
-         "learning puis par chaque agent. L'issue réelle reste cachée jusqu'à ce que vous la "
-         "révéliez.")  # fmt: skip
+ui.intro("Un vrai projet de la Banque mondiale (validation 2008–2011). Rejouez le débat des agents "
+         "sur son dossier, puis révélez ce qui s'est réellement passé.")  # fmt: skip
+
+
+def json_for_script(obj) -> str:
+    """JSON à insérer dans un script : « < » échappé (jamais de balise dans les données)."""
+    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")
+
+
+SCRIPT_RE = re.compile(r"(<script>)(.*?)(</script>)", re.S)
+
+
+def safe_script(html: str) -> str:
+    """st.html nettoie le HTML avec DOMPurify, qui supprime un script dont le texte ressemble à des
+    balises (« <span… » dans les chaînes JavaScript). On écrit donc ces « < » sous la forme
+    équivalente « \\x3c », valable dans les chaînes JavaScript."""
+    fix = re.compile(r"<(?=[/A-Za-z!])")
+    return SCRIPT_RE.sub(lambda g: g.group(1) + fix.sub(r"\\x3c", g.group(2)) + g.group(3), html)
 
 
 def label(k: str) -> str:
@@ -47,7 +66,8 @@ def _random_project() -> None:
     st.session_state.fiche_key = random.choice(valid.key.tolist())
 
 
-c2.button("🎲 Un projet au hasard", width="stretch", on_click=_random_project)
+c2.button("Un projet au hasard", icon=":material/casino:", width="stretch",
+          on_click=_random_project)
 
 row = valid[valid.key == key].iloc[0]
 s = sheet(recs[key], row, factors_lookup=factors.get)
@@ -56,6 +76,20 @@ scores = {x["criterion"]: x for x in s["scores"]}
 amount = f"{s['amount_usd'] / 1e6:,.0f} M USD".replace(",", " ") if s["amount_usd"] else "—"
 st.caption(f"Pays : **{s['country']}** · Secteur : **{s['sector']}** · Montant à l'approbation : "
            f"**{amount}** · Ce que les agents ont lu : le dossier d'évaluation, noms masqués.")
+
+# --- 1. Le moment fort : replay du débat enregistré ---
+st.subheader("Rejouez le débat des agents", anchor=False)
+t = data.metrics().txt
+NOTE = (f"Un seul dossier ne prouve rien : sur l'ensemble du test, les notes du Juge ne repèrent "
+        f"pas les échecs (AUC-PR {t['c_m3_aucpr']}, hasard {t['c_base']} sur les mêmes "
+        f"{t['c_n_test']} projets).")  # fmt: skip
+payload = replay_payload(recs[key], row, CRITERIA_FR)
+html = (Path(__file__).parents[1] / "replay.html").read_text(encoding="utf-8")
+html = (html.replace("__ROOT__", f"rp-{key}")
+        .replace("__DATA__", json_for_script(payload))
+        .replace("__NOTE__", json_for_script(NOTE)))  # fmt: skip
+html = safe_script(html)
+st.html(html, unsafe_allow_javascript=True)
 
 # --- 1. ML : jauge ; 2. Juge : radar ---
 g1, g2 = st.columns(2)
@@ -67,12 +101,12 @@ with g1:
         number={"suffix": " %", "valueformat": ".0f", "font": {"size": 46}},
         title={"text": "Probabilité de réussite (M1-texte calibré)", "font": {"size": 14}},
         gauge={"axis": {"range": [0, 100], "ticksuffix": " %"}, "bar": {"color": ui.BLUE},
-               "bgcolor": "#f1f0ec", "borderwidth": 0,
-               "threshold": {"line": {"color": ui.INK, "width": 3}, "thickness": 0.8,
+               "bgcolor": ui.INK_BG2, "borderwidth": 0,
+               "threshold": {"line": {"color": ui.BONE, "width": 3}, "thickness": 0.8,
                              "value": 100 * mean_p}},
     ))  # fmt: skip
     ui.show(ui.layout(fig, height=290, margin={"l": 30, "r": 30, "t": 60, "b": 10}))
-    ui.takeaway(f"Le trait noir est la moyenne des projets de validation ({pct(mean_p, 0)}). Le "
+    ui.takeaway(f"Le trait clair est la moyenne des projets de validation ({pct(mean_p, 0)}). Le "
                 "modèle classe les projets un peu mieux que le hasard : c'est une tendance, pas "
                 "une certitude sur ce projet.")  # fmt: skip
 with g2:
@@ -86,43 +120,21 @@ with g2:
                                   line={"color": ui.GREY, "dash": "dot"}))  # fmt: skip
     fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=labels + labels[:1], name="ce projet",
                                   fill="toself", line={"color": ui.BLUE},
-                                  fillcolor="rgba(42,120,214,0.18)"))  # fmt: skip
+                                  fillcolor=ui.BLUE_DIM))  # fmt: skip
     fig.update_layout(polar={"radialaxis": {"range": [0, 10], "tickvals": [0, 5, 10],
                                             "tickfont": {"size": 10}},
-                             "bgcolor": ui.SURFACE})  # fmt: skip
+                             "bgcolor": "rgba(0,0,0,0)"})  # fmt: skip
     ui.show(ui.layout(fig, height=290, margin={"l": 60, "r": 60, "t": 40, "b": 20}))
     ui.takeaway("Les notes du Juge (sur 10) résument le débat des agents. Elles servent à "
                 "expliquer "
                 "et à classer selon vos priorités ; elles ne prédisent pas l'échec.")
 
-# --- 3. Le débat, critère par critère ---
-st.subheader("Le débat des agents, critère par critère")
-st.caption("Pour chaque critère, un avocat Pour et un avocat Contre argumentent en citant le "
-           "dossier ; un critique juge chaque argument ; le Juge tranche. Textes rédigés en "
-           "anglais "
-           "par le LLM (Qwen2.5 7B via Ollama), comme les dossiers ; phrases citées surlignées, "
-           "toutes vérifiées en Python.")  # fmt: skip
-
-# Relecture pas à pas du débat enregistré (aucun appel au LLM) : les arguments s'affichent un par
-# un avec leurs phrases citées, puis le compte des citations vérifiées par Python.
-if st.button("▶ Rejouer le débat", key=f"replay_{key}"):
-    st.caption("Relecture d'un débat enregistré, pas un appel en direct.")
-    box = st.container()
-    for a in s["arguments"]:
-        title = "Pour" if a["stance"] == "pro" else "Contre"
-        html = (ui.badge(f"{CRITERIA_FR[a['criterion']]} · {title}",
-                         "pro" if a["stance"] == "pro" else "con")
-                + f"<p style='margin:.5rem 0'>{ui.escape(a['claim'])}</p>"
-                + "".join(ui.quote(q[:400]) for q in a["cited"][:3])
-                + ui.badge("citation vérifiée" if a["citation_valid"] else "citation non vérifiée",
-                           "neutral"))  # fmt: skip
-        box.markdown(f'<div class="ia-card">{html}</div>', unsafe_allow_html=True)
-        time.sleep(0.6)
-    n_ok = sum(bool(a["citation_valid"]) for a in s["arguments"])
-    st.success(f"{n_ok} / {len(s['arguments'])} citations vérifiées par Python, mot pour mot dans "
-               "le dossier. L'issue réelle se révèle en bas de page.")  # fmt: skip
-
-tabs = st.tabs([f"{CRITERIA_FR[c]} · {scores[c]['score']}/10" for c in data.CRITERIA])
+# --- 3. Le détail par critère (verdict du critique, justification du Juge) ---
+detail = st.expander("Le détail par critère : verdict du critique et justification du Juge")
+detail.caption("Pour chaque critère, un avocat Pour et un avocat Contre argumentent en citant le "
+               "dossier ; un critique juge chaque argument ; le Juge tranche. Textes rédigés en "
+               "anglais par le LLM (Qwen2.5 7B via Ollama), comme les dossiers.")  # fmt: skip
+tabs = detail.tabs([f"{CRITERIA_FR[c]} · {scores[c]['score']}/10" for c in data.CRITERIA])
 for tab, c in zip(tabs, data.CRITERIA, strict=True):
     with tab:
         st.markdown(f"**Le Juge ({scores[c]['score']}/10) :** {scores[c]['justification']}")
@@ -130,7 +142,7 @@ for tab, c in zip(tabs, data.CRITERIA, strict=True):
         if len(pair) == 2 and pair[0]["cited"] == pair[1]["cited"]:
             st.info(f"Les deux avocats citent ici les mêmes phrases (cas de "
                     f"{pct(data.identical_citation_share(), 0)} des paires) : une citation exacte "
-                    "ne garantit pas qu'un argument soit pertinent.", icon="ℹ️")
+                    "ne garantit pas qu'un argument soit pertinent.", icon=":material/info:")
         cols = st.columns(2)
         for col, stance, title, kind in ((cols[0], "pro", "Pour", "pro"),
                                          (cols[1], "contra", "Contre", "con")):  # fmt: skip
@@ -170,20 +182,3 @@ else:
 ui.takeaway("Ces facteurs (réinstallation, cofinanceurs, capacité de l'agence…) portent un vrai "
             "signal, faible, et rendent le risque lisible ; ils n'ajoutent rien au texte complet "
             "pour prédire.")  # fmt: skip
-
-# --- 5. L'issue réelle, à la demande ---
-st.subheader("Et en vrai ?")
-state_key = f"reveal_{key}"
-if st.button("Révéler l'issue IEG", type="primary", key=f"btn_{key}"):
-    st.session_state[state_key] = True
-if st.session_state.get(state_key):
-    fail = bool(row.y_fail)
-    msg = (f"**{row.project_name}** · note IEG : **{row.outcome}** → "
-           f"{'échec (MU/U/HU)' if fail else 'succès (HS/S/MS)'}. Le ML donnait "
-           f"{pct(s['p_success'], 0)} de chances de réussite.")  # fmt: skip
-    (st.error if fail else st.success)(msg)
-    st.caption("Cette note a été attribuée après la fin du projet ; ni le ML ni les agents ne "
-               "l'ont vue. Un seul projet ne dit rien de la qualité du modèle : voir la page "
-               "Résultats.")  # fmt: skip
-else:
-    st.caption("Le nom du projet et sa note IEG restent cachés, comme pour les agents.")

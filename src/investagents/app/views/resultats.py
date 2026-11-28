@@ -199,8 +199,8 @@ fig.update_yaxes(title="Nombre de tirages")
 ui.show(ui.layout(fig, height=360, showlegend=False))
 n_better = int((draws >= ours).sum())
 ui.takeaway(f"{n_better} des {integer(len(draws))} portefeuilles tirés au hasard font au "
-            "moins aussi bien que le nôtre "
-            f"({t['pf25_p']}). Le contrôle M0, qui ne regarde que la taille des projets, reste au "
+            "moins aussi bien que le nôtre. Le contrôle M0, qui ne regarde que la taille des "
+            "projets, reste au "
             f"milieu du hasard : le gain vient des probabilités du ML. Attention : le même modèle "
             f"fait {t['bt_text']} sur un pool à peine différent ({t['bt_pool_gap']} projets de "
             "moins) ; ± 5 points d'écart entre deux modèles ne veulent rien dire.")

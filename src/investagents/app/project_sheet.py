@@ -93,3 +93,40 @@ def main() -> None:  # aperçu en ligne de commande
 
 if __name__ == "__main__":
     main()
+
+
+OUTCOME_FR = {
+    "Highly Satisfactory": "très satisfaisant", "Satisfactory": "satisfaisant",
+    "Moderately Satisfactory": "plutôt satisfaisant",
+    "Moderately Unsatisfactory": "plutôt insatisfaisant", "Unsatisfactory": "insatisfaisant",
+    "Highly Unsatisfactory": "très insatisfaisant",
+}  # fmt: skip
+
+
+def replay_payload(rec: dict, row: pd.Series, criteria_fr: dict[str, str]) -> dict:
+    """Données du replay d'un débat ENREGISTRÉ (aucun appel au LLM) : phrases citées avec leur
+    numéro, arguments Pour / Contre dans l'ordre des critères, validité de chaque citation (lue
+    dans les sorties du comité, vérifiée par citations.py), notes du Juge, issue réelle."""
+    cites = {(c["criterion"], c["stance"]): c for c in rec.get("citations", [])}
+    sentences: dict[int, str] = {}
+    args = []
+    order = list(criteria_fr)
+    for a in sorted(rec["debate"]["arguments"],
+                    key=lambda a: (order.index(a["criterion"]), a["stance"] != "pro")):  # fmt: skip
+        c = cites.get((a["criterion"], a["stance"]), {})
+        ids = [i for i in c.get("sentence_ids", []) if i not in c.get("unknown_ids", [])]
+        sentences.update(zip(ids, c.get("cited_text", []), strict=False))
+        args.append({"label": criteria_fr[a["criterion"]], "criterion": a["criterion"],
+                     "stance": a["stance"], "claim": a["claim"],
+                     "ids": [i for i in ids if i in sentences], "valid": bool(c.get("valid"))})
+    return {
+        "key": rec["key"],
+        "sentences": [{"id": i, "text": sentences[i]} for i in sorted(sentences)],
+        "arguments": args,
+        "scores": {s["criterion"]: s["score"] for s in rec["judge"]["scores"]},
+        "n_valid": sum(bool(c.get("valid")) for c in rec.get("citations", [])),
+        "n_citations": len(rec.get("citations", [])),
+        "failure": int(row["y_fail"]),
+        "outcome_fr": OUTCOME_FR.get(row.get("outcome"), str(row.get("outcome"))),
+        "p_success": float(row["p_success"]),
+    }

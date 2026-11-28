@@ -1,11 +1,25 @@
-# Thème de la démo InvestAgents : sobre, une seule couleur principale (le bleu de la vitrine).
+# Thème de la démo InvestAgents : même direction artistique que la vitrine (docs/index.html).
+# Fond encre sombre, accent ambre (citations, sélection), rouge sourd (échecs), bleu froid
+# (succès). Polices : celles que Streamlit embarque lui-même (Source Sans / Source Serif /
+# Source Code, licence OFL), servies par l'application : aucune ressource externe.
 [theme]
-base = "light"
-primaryColor = "#2a78d6"
-backgroundColor = "#fcfcfb"
-secondaryBackgroundColor = "#f1f0ec"
-textColor = "#0b0b0b"
-font = "sans serif"
+base = "dark"
+primaryColor = "#f2a33a"
+backgroundColor = "#0e0f12"
+secondaryBackgroundColor = "#15171b"
+textColor = "#ece6da"
+borderColor = "#2a2c31"
+linkColor = "#f2a33a"
+font = "sans-serif"
+headingFont = "serif"
+codeFont = "monospace"
+redColor = "#c9604f"
+blueColor = "#5a92e6"
+greenColor = "#5a92e6"
+orangeColor = "#f2a33a"
+baseRadius = "small"
+showWidgetBorder = true
+chartCategoricalColors = ["#5a92e6", "#c9604f", "#f2a33a", "#8f897d"]
 
 [server]
 headless = true

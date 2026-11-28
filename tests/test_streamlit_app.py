@@ -27,13 +27,24 @@ def test_page_runs(page):
     assert at.title, "chaque page a un titre"
 
 
+def _home_text(at) -> str:
+    return " ".join(md.value for md in at.markdown)
+
+
 def test_home_numbers_come_from_results():
-    t = load().txt
-    at = run_page("accueil")
-    shown = {mt.label: mt.value for mt in at.metric}
-    assert t["pf25_share"] in shown.values()
-    assert num(load().raw["m1t_aucpr"]["value"]) in shown.values()
-    assert t["com_quotes_pct"] in shown.values()
+    """Le hero de l'accueil montre les trois grands chiffres, chacun avec le hasard de son
+    échantillon, tous lus dans les JSON (espaces fines insécables comme à l'écran)."""
+    from investagents.app.ui import thin
+
+    m = load()
+    t, r = m.txt, m.raw
+    marker = '<section class="ia-hero"'
+    hero = next(md.value for md in run_page("accueil").markdown if marker in md.value)
+    for value in (num(r["m1t_aucpr"]["value"]), t["base_test_text"],
+                  num(r["c_m3_aucpr"]["value"]), t["c_base"],
+                  t["pf25_share"], t["pf25_random"], t["com_quotes_pct"]):  # fmt: skip
+        assert thin(value) in hero, value
+    assert "p ≤" not in hero and "prédisent mieux" not in hero
 
 
 def test_results_page_shows_vault():
@@ -44,21 +55,40 @@ def test_results_page_shows_vault():
     assert t["ece_after"] in values
 
 
-def test_fiche_reveal_button_shows_outcome():
+def test_fiche_replay_is_on_the_page_and_safe():
+    """La fiche insère le replay (st.html) : mention « enregistré », boutons, données du projet ;
+    le script ne contient aucun « < » suivi d'une lettre (sinon DOMPurify le supprime)."""
+    import re
+
     at = run_page("fiche")
-    assert not at.error and not at.success  # issue cachée au départ
-    at.button(key=[b.key for b in at.button if b.key and b.key.startswith("btn_")][0]).click().run()
     assert not at.exception
-    assert at.error or at.success  # issue révélée
+    bodies = [h.proto.body for h in at.get("html")]
+    replay = next(b for b in bodies if 'class="rp"' in b)
+    for words in ("Relecture d'un débat enregistré, pas un appel en direct.", "Lancer le débat",
+                  "Révéler l'issue réelle", "citations vérifiées par Python"):  # fmt: skip
+        assert words in replay
+    script = re.search(r"<script>(.*?)</script>", replay, re.S).group(1)
+    assert not re.search(r"<[/A-Za-z!]", script)
+    assert "__DATA__" not in replay and "__ROOT__" not in replay
 
 
-def test_fiche_replay_button_replays_recorded_debate():
-    at = run_page("fiche")
-    replay = next(b.key for b in at.button if b.key and b.key.startswith("replay_"))
-    at.button(key=replay).click().run()
-    assert not at.exception
-    assert any("pas un appel en direct" in c.value for c in at.caption)
-    assert any("citations vérifiées par Python" in s.value for s in at.success)
+def test_replay_payload_matches_committee_outputs():
+    """Données du replay : phrases et arguments identiques aux sorties du comité, issue cachée
+    dans les données (révélée seulement au clic)."""
+    from investagents.app.project_sheet import load_all, replay_payload
+    from investagents.report.metrics import CRITERIA_FR
+
+    recs, meta = load_all()
+    for _, row in meta[meta.split == "valid"].head(20).iterrows():
+        rec, p = recs[row.key], replay_payload(recs[row.key], row, CRITERIA_FR)
+        cited = {}
+        for c in rec["citations"]:
+            cited.update(zip(c["sentence_ids"], c["cited_text"], strict=False))
+        assert all(cited[s["id"]] == s["text"] for s in p["sentences"])
+        claims = {(a["criterion"], a["stance"]): a["claim"] for a in rec["debate"]["arguments"]}
+        assert {(a["criterion"], a["stance"]): a["claim"] for a in p["arguments"]} == claims
+        assert p["n_valid"] == sum(bool(c.get("valid")) for c in rec["citations"])
+        assert p["failure"] == int(row.y_fail)
 
 
 def test_decision_slider_updates_portfolio():
@@ -131,12 +161,12 @@ def test_calibration_ece_matches_results():
 
 
 def test_home_shows_fragility_and_real_failure_rate():
+    from investagents.app.ui import thin
+
     t = load().txt
-    at = run_page("accueil")
-    captions = " ".join(c.value for c in at.caption)
-    assert "Fragile" in captions and t["bt_text"] in captions  # 80,5 % sur un pool voisin
-    texts = " ".join(md.value for md in at.markdown)
-    assert t["fail_census"] in texts and "un sur quatre" not in texts
+    texts = _home_text(run_page("accueil"))
+    assert "Fragile" in texts and thin(t["bt_text"]) in texts  # 80,5 % sur un pool voisin
+    assert thin(t["fail_census"]) in texts and "un sur quatre" not in texts
 
 
 def test_limits_page_shows_identical_citations():
