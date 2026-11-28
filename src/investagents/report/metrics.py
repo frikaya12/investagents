@@ -486,6 +486,12 @@ def _site(m: Metrics) -> None:
         d = m.raw[key]
         m.put(f"site_{key}_v", num(d["value"]), d["value"], src)
         m.put(f"site_{key}_ci", f"[{num(d['ci_low'])} ; {num(d['ci_high'])}]", d, src)
+    # Valeurs seules, pour les textes lus à voix haute (script de la vidéo).
+    m.put("site_m1_aucpr_v", num(m.raw["m1_aucpr"]["value"]), m.raw["m1_aucpr"]["value"], P2)
+    for key, src in (("m4_minus_text", BC), ("m5_minus_m0", D6), ("m6_minus_text", D6),
+                     ("m7_minus_text", M7)):  # fmt: skip
+        d = m.raw[key]
+        m.put(f"site_{key}_v", num(d["value"], signed=True), d["value"], src)
 
 
 def chart_frontier_portfolios(m: Metrics) -> dict:

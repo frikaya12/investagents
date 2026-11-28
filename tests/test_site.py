@@ -301,3 +301,26 @@ def test_guide_and_aide_memoire_are_generated_and_honest():
     assert len(re.findall(r"^\| [1-5] \|", before, re.M)) == 5  # les 5 chiffres
     for low_text in (guide.lower(), before.lower()):
         assert "prédisent mieux" not in low_text and "prédit mieux" not in low_text
+
+
+def test_video_script_is_generated_timed_and_aligned():
+    """Script vidéo : à jour, les 16 diapositives dans l'ordre, la démo page par page avec les
+    clics, une durée totale de 15 à 20 minutes, aucune formule interdite."""
+    from investagents.report import build
+
+    m = load()
+    assert build.template_keys(build.SCRIPT_TEMPLATE.read_text(encoding="utf-8")) <= set(m.txt)
+    text = build.SCRIPT_OUT.read_text(encoding="utf-8")
+    assert text == build.render_script(m), "relancer report.build"
+    slides = [int(n) for n in re.findall(r"· Diapositive (\d+),", text)]
+    assert slides == list(range(1, 17))
+    pages = ("Page Accueil", "Page Fiche projet", "Page Résultats", "Page Décision multicritère")
+    for page in pages:
+        assert page in text
+    for click in ("« Lancer le débat »", "« tout afficher »", "« Révéler l'issue réelle »",
+                  "« Mode présentation »", "« Suivante ▶ »"):  # fmt: skip
+        assert click in text
+    assert "pas un appel en direct" in text
+    ends = [int(a) * 60 + int(b) for a, b in re.findall(r"– (\d+):(\d\d)", text)]
+    assert 15 * 60 <= max(ends) <= 20 * 60
+    assert "p ≤" not in text and "prédisent mieux" not in text.replace("ne prédisent pas mieux", "")

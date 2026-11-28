@@ -34,6 +34,8 @@ GUIDE_OUT = ROOT / "docs" / "guide_demo.md"
 AIDE_TEMPLATE = Path(__file__).with_name("aide_memoire_template.md")
 AIDE_OUT = ROOT / "docs" / "aide_memoire.md"
 AIDE_HTML = ROOT / "docs" / "aide_memoire.html"
+SCRIPT_TEMPLATE = Path(__file__).with_name("script_video_template.md")
+SCRIPT_OUT = ROOT / "docs" / "script_video.md"
 BLOC_E_TEMPLATE = Path(__file__).with_name("blocE_template.md")
 BLOC_E_OUT = ROOT / "reports" / "blocE_pays.md"
 MD_OUT = ROOT / "reports" / "rapport_final.md"
@@ -217,6 +219,11 @@ def render_guide(m: Metrics) -> str:
     return _generated(GUIDE_TEMPLATE) + fill(GUIDE_TEMPLATE.read_text(encoding="utf-8"), m)
 
 
+def render_script(m: Metrics) -> str:
+    """Script de la vidéo (docs/script_video.md) : minuté, diapositives puis démo."""
+    return _generated(SCRIPT_TEMPLATE) + fill(SCRIPT_TEMPLATE.read_text(encoding="utf-8"), m)
+
+
 def render_aide(m: Metrics) -> str:
     """Aide-mémoire d'une page (docs/aide_memoire.md) : les 5 chiffres à connaître."""
     return _generated(AIDE_TEMPLATE) + fill(AIDE_TEMPLATE.read_text(encoding="utf-8"), m)
@@ -375,6 +382,7 @@ def main() -> None:
     site.OUT.write_text(site.render(m), encoding="utf-8")
     RESUME_OUT.write_text(render_resume(m), encoding="utf-8")
     GUIDE_OUT.write_text(render_guide(m), encoding="utf-8")
+    SCRIPT_OUT.write_text(render_script(m), encoding="utf-8")
     AIDE_OUT.write_text(render_aide(m), encoding="utf-8")
     AIDE_HTML.write_text(render_aide_html(m), encoding="utf-8")
     BLOC_E_OUT.write_text(render_bloc_e(m), encoding="utf-8")

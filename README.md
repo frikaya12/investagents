@@ -52,6 +52,10 @@ agrandi, boutons « Précédente / Suivante »). Thème dans `.streamlit/config.
 
 - `docs/guide_demo.md` : déroulé minuté de la démo (15 à 20 min), phrases clés, 12 questions
   probables du jury avec réponses, plan B hors ligne.
+- `reports/presentation.pptx` : 16 diapositives avec notes de l'orateur, générées par
+  `uv run python -m investagents.report.presentation` (chiffres via `metrics.py`, graphiques
+  `reports/figures/deck_*.png`).
+- `docs/script_video.md` : script minuté de la vidéo (diapositives puis démo, clics compris).
 - `docs/aide_memoire.html` (à imprimer, une page) et `docs/aide_memoire.md` : les 5 chiffres à connaître.
 - Les deux sont générés par `report.build` depuis `src/investagents/report/*_template.md` (chiffres lus
   via `metrics.py`, vérifiés par `tests/test_site.py`).
