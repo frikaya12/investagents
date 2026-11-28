@@ -170,23 +170,23 @@ suit LightGBM [11].
 
 **3.4 Calibration de Platt.** Une probabilité est « calibrée » si, parmi les projets annoncés à
 20 % de risque, environ 20 % échouent. La <a id="ref-g-calibration-de-platt"></a>[calibration de Platt](#g-calibration-de-platt) ajuste une régression logistique
-sur le score du modèle [12] ; nous l'apprenons sur la validation seulement. L'<a id="ref-g-ece"></a>[ECE](#g-ece) mesure
-l'écart restant [13].
+sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'<a id="ref-g-ece"></a>[ECE](#g-ece) mesure
+l'écart restant [14].
 
 **3.5 AUC-PR, AUC-ROC et bootstrap.** L'<a id="ref-g-auc-roc"></a>[AUC-ROC](#g-auc-roc) mesure la probabilité qu'un projet en échec soit
-classé plus risqué qu'un projet réussi (0,5 = hasard) [14]. L'[AUC-PR](#g-auc-pr) résume la précision parmi
+classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'[AUC-PR](#g-auc-pr) résume la précision parmi
 les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
-vaut le taux de base pour un classement au hasard [15, 16]. Les intervalles de confiance et les
+vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
 <a id="ref-g-ecart-apparie"></a>[écarts appariés](#g-ecart-apparie) sont obtenus par <a id="ref-g-intervalle-de-confiance-bootstrap"></a>[bootstrap](#g-intervalle-de-confiance-bootstrap) :
-on rééchantillonne les projets avec remise [17].
+on rééchantillonne les projets avec remise [18].
 
 **3.6 Sac à dos et CP-SAT.** Choisir des projets de coûts différents sous un budget est un
-problème de [sac à dos](#g-sac-a-dos-cp-sat) [18] ; nous le résolvons exactement avec le solveur
-CP-SAT d'OR-Tools [19], avec un plafond par pays.
+problème de [sac à dos](#g-sac-a-dos-cp-sat) [19] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [20], avec un plafond par pays.
 
 **3.7 Critères OCDE-CAD.** Les [critères OCDE-CAD](#g-criteres-ocde-cad) (pertinence, cohérence, efficacité, efficience,
-impact, durabilité) structurent l'évaluation des projets de développement. Notre comité en
-retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
+impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+retient cinq, inspirés de ces critères [21] et adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
 risque, impact et durabilité.
 
 <a id="s-4"></a>
@@ -672,7 +672,9 @@ Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir `kaggle/blocC/` et
 ## 17. Références
 
 *Chaque référence a été vérifiée le 28 novembre 2026 sur la page arXiv, la page de l'éditeur ou le
-registre officiel des DOI (Crossref).*
+registre officiel des DOI (Crossref). Les références 12 et 21 ont été vérifiées par Aya ; la 12
+est confirmée par Lin, Lin & Weng (2007), Machine Learning 68, 267–276,
+DOI 10.1007/s10994-007-5018-6.*
 
 1. Irving, G., Christiano, P., Amodei, D. (2018). *AI safety via debate*. arXiv:1805.00899.
 2. Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). *Improving Factuality and
@@ -696,26 +698,33 @@ registre officiel des DOI (Crossref).*
 11. Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y. (2017).
     *LightGBM: A Highly Efficient Gradient Boosting Decision Tree*. Advances in Neural Information
     Processing Systems 30 (NIPS 2017).
-12. Niculescu-Mizil, A., Caruana, R. (2005). *Predicting good probabilities with supervised
+12. Platt, J. C. (2000). *Probabilistic outputs for support vector machines and comparisons to
+    regularized likelihood methods*. In A. J. Smola, P. Bartlett, B. Schölkopf & D. Schuurmans
+    (Eds.), *Advances in Large Margin Classifiers* (pp. 61–74). Cambridge, MA : MIT Press.
+13. Niculescu-Mizil, A., Caruana, R. (2005). *Predicting good probabilities with supervised
     learning*. Proceedings of the 22nd International Conference on Machine Learning (ICML 2005),
     625–632. DOI 10.1145/1102351.1102430.
-13. Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). *On Calibration of Modern Neural
+14. Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). *On Calibration of Modern Neural
     Networks*. Proceedings of the 34th International Conference on Machine Learning, PMLR 70,
     1321–1330. arXiv:1706.04599.
-14. Fawcett, T. (2006). *An introduction to ROC analysis*. Pattern Recognition Letters, 27(8),
+15. Fawcett, T. (2006). *An introduction to ROC analysis*. Pattern Recognition Letters, 27(8),
     861–874. DOI 10.1016/j.patrec.2005.10.010.
-15. Davis, J., Goadrich, M. (2006). *The relationship between Precision-Recall and ROC curves*.
+16. Davis, J., Goadrich, M. (2006). *The relationship between Precision-Recall and ROC curves*.
     Proceedings of the 23rd International Conference on Machine Learning (ICML 2006), 233–240.
     DOI 10.1145/1143844.1143874.
-16. Saito, T., Rehmsmeier, M. (2015). *The Precision-Recall Plot Is More Informative than the ROC
+17. Saito, T., Rehmsmeier, M. (2015). *The Precision-Recall Plot Is More Informative than the ROC
     Plot When Evaluating Binary Classifiers on Imbalanced Datasets*. PLoS ONE, 10(3), e0118432.
     DOI 10.1371/journal.pone.0118432.
-17. Efron, B., Tibshirani, R. J. (1994). *An Introduction to the Bootstrap*. Chapman and Hall/CRC.
+18. Efron, B., Tibshirani, R. J. (1994). *An Introduction to the Bootstrap*. Chapman and Hall/CRC.
     DOI 10.1201/9780429246593.
-18. Kellerer, H., Pferschy, U., Pisinger, D. (2004). *Knapsack Problems*. Springer Berlin
+19. Kellerer, H., Pferschy, U., Pisinger, D. (2004). *Knapsack Problems*. Springer Berlin
     Heidelberg. DOI 10.1007/978-3-540-24777-7.
-19. Google OR-Tools, *CP-SAT Solver* (documentation officielle) :
+20. Google OR-Tools, *CP-SAT Solver* (documentation officielle) :
     developers.google.com/optimization/cp/cp_solver, consultée le 28 novembre 2026.
+21. OECD DAC Network on Development Evaluation (2019). *Better Criteria for Better Evaluation:
+    Revised Evaluation Criteria Definitions and Principles for Use*. Paris : OECD Publishing.
+    oecd.org/en/publications/better-criteria-for-better-evaluation_15a9c26b-en.html (document
+    DCD/DAC(2019)58/FINAL, adopté le 10 décembre 2019).
 
 Données : World Bank Independent Evaluation Group, *Project Performance Ratings* (CC BY 4.0) ;
 World Bank Projects API et Documents & Reports API ; relevés de prêts IDA et IBRD (Banque

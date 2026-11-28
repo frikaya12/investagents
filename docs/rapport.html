@@ -231,20 +231,20 @@ corrigeant les erreurs des précédents [10] ; l'implémentation par histogramme
 suit LightGBM [11].</p>
 <p><strong>3.4 Calibration de Platt.</strong> Une probabilité est « calibrée » si, parmi les projets annoncés à
 20 % de risque, environ 20 % échouent. La <a class="gl" id="ref-g-calibration-de-platt" href="#g-calibration-de-platt">calibration de Platt</a> ajuste une régression logistique
-sur le score du modèle [12] ; nous l'apprenons sur la validation seulement. L'<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> mesure
-l'écart restant [13].</p>
+sur le score du modèle [12, 13] ; nous l'apprenons sur la validation seulement. L'<a class="gl" id="ref-g-ece" href="#g-ece">ECE</a> mesure
+l'écart restant [14].</p>
 <p><strong>3.5 AUC-PR, AUC-ROC et bootstrap.</strong> L'<a class="gl" id="ref-g-auc-roc" href="#g-auc-roc">AUC-ROC</a> mesure la probabilité qu'un projet en échec soit
-classé plus risqué qu'un projet réussi (0,5 = hasard) [14]. L'<a class="gl" id="ref-g-auc-pr-1" href="#g-auc-pr">AUC-PR</a> résume la précision parmi
+classé plus risqué qu'un projet réussi (0,5 = hasard) [15]. L'<a class="gl" id="ref-g-auc-pr-1" href="#g-auc-pr">AUC-PR</a> résume la précision parmi
 les projets classés les plus risqués ; plus informative quand la classe d'intérêt est rare, elle
-vaut le taux de base pour un classement au hasard [15, 16]. Les intervalles de confiance et les
+vaut le taux de base pour un classement au hasard [16, 17]. Les intervalles de confiance et les
 <a class="gl" id="ref-g-ecart-apparie" href="#g-ecart-apparie">écarts appariés</a> sont obtenus par <a class="gl" id="ref-g-intervalle-de-confiance-bootstrap" href="#g-intervalle-de-confiance-bootstrap">bootstrap</a> :
-on rééchantillonne les projets avec remise [17].</p>
+on rééchantillonne les projets avec remise [18].</p>
 <p><strong>3.6 Sac à dos et CP-SAT.</strong> Choisir des projets de coûts différents sous un budget est un
-problème de <a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">sac à dos</a> [18] ; nous le résolvons exactement avec le solveur
-CP-SAT d'OR-Tools [19], avec un plafond par pays.</p>
+problème de <a class="gl" id="ref-g-sac-a-dos-cp-sat-1" href="#g-sac-a-dos-cp-sat">sac à dos</a> [19] ; nous le résolvons exactement avec le solveur
+CP-SAT d'OR-Tools [20], avec un plafond par pays.</p>
 <p><strong>3.7 Critères OCDE-CAD.</strong> Les <a class="gl" id="ref-g-criteres-ocde-cad-1" href="#g-criteres-ocde-cad">critères OCDE-CAD</a> (pertinence, cohérence, efficacité, efficience,
-impact, durabilité) structurent l'évaluation des projets de développement. Notre comité en
-retient cinq, adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
+impact, durabilité) structurent l'évaluation des projets de développement [21]. Notre comité en
+retient cinq, inspirés de ces critères [21] et adaptés à un jugement ex ante : pertinence, efficience économique, faisabilité,
 risque, impact et durabilité.</p>
 <h2 id="s-4">4. Méthodologie : données</h2>
 <blockquote>
@@ -983,7 +983,9 @@ code.</li>
 </ul>
 <h2 id="s-17">17. Références</h2>
 <p><em>Chaque référence a été vérifiée le 28 novembre 2026 sur la page arXiv, la page de l'éditeur ou le
-registre officiel des DOI (Crossref).</em></p>
+registre officiel des DOI (Crossref). Les références 12 et 21 ont été vérifiées par Aya ; la 12
+est confirmée par Lin, Lin &amp; Weng (2007), Machine Learning 68, 267–276,
+DOI 10.1007/s10994-007-5018-6.</em></p>
 <ol>
 <li>Irving, G., Christiano, P., Amodei, D. (2018). <em>AI safety via debate</em>. arXiv:1805.00899.</li>
 <li>Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., Mordatch, I. (2023). <em>Improving Factuality and
@@ -1007,6 +1009,9 @@ Annals of Statistics, 29(5), 1189–1232. DOI 10.1214/aos/1013203451.</li>
 <li>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y. (2017).
 <em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</em>. Advances in Neural Information
 Processing Systems 30 (NIPS 2017).</li>
+<li>Platt, J. C. (2000). <em>Probabilistic outputs for support vector machines and comparisons to
+regularized likelihood methods</em>. In A. J. Smola, P. Bartlett, B. Schölkopf &amp; D. Schuurmans
+(Eds.), <em>Advances in Large Margin Classifiers</em> (pp. 61–74). Cambridge, MA : MIT Press.</li>
 <li>Niculescu-Mizil, A., Caruana, R. (2005). <em>Predicting good probabilities with supervised
 learning</em>. Proceedings of the 22nd International Conference on Machine Learning (ICML 2005),
 625–632. DOI 10.1145/1102351.1102430.</li>
@@ -1027,6 +1032,10 @@ DOI 10.1201/9780429246593.</li>
 Heidelberg. DOI 10.1007/978-3-540-24777-7.</li>
 <li>Google OR-Tools, <em>CP-SAT Solver</em> (documentation officielle) :
 developers.google.com/optimization/cp/cp_solver, consultée le 28 novembre 2026.</li>
+<li>OECD DAC Network on Development Evaluation (2019). <em>Better Criteria for Better Evaluation:
+Revised Evaluation Criteria Definitions and Principles for Use</em>. Paris : OECD Publishing.
+oecd.org/en/publications/better-criteria-for-better-evaluation_15a9c26b-en.html (document
+DCD/DAC(2019)58/FINAL, adopté le 10 décembre 2019).</li>
 </ol>
 <p>Données : World Bank Independent Evaluation Group, <em>Project Performance Ratings</em> (CC BY 4.0) ;
 World Bank Projects API et Documents &amp; Reports API ; relevés de prêts IDA et IBRD (Banque
