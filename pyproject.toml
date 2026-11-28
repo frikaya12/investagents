@@ -24,8 +24,10 @@ dependencies = [
 [dependency-groups]
 dev = [
     "markdown-it-py>=4.3.0",
+    "matplotlib>=3.11.2",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "python-pptx>=1.0.2",
     "ruff>=0.17.5",
     "scipy>=1.18.1",
 ]
@@ -49,6 +51,8 @@ select = ["E", "F", "I", "B", "UP"]
 "src/investagents/app/ui.py" = ["E501"]
 "src/investagents/app/views/accueil.py" = ["E501"]
 "src/investagents/app/views/decision.py" = ["E501"]
+# textes des diapositives et notes d'orateur : longues chaînes assumées
+"src/investagents/report/presentation.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
