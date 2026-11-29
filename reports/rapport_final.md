@@ -616,6 +616,9 @@ apport des agents *en plus du texte* ne l'est (M4, M6 et M7 ont un intervalle qu
 **En technique.** Python 3.12, `uv`. Chaque étape écrit ses résultats dans `experiments/` et son
 rapport dans `reports/`.
 
+**En ligne.** Démo : <https://investagents.streamlit.app> · vitrine : <https://frikaya12.github.io/investagents/> ·
+code : <https://github.com/frikaya12/investagents>.
+
 ```bash
 uv sync                                                    # installer
 uv run pytest && uv run ruff check .                       # tests (hors réseau) et lint
@@ -640,7 +643,7 @@ uv run python -m investagents.ml.run_vault --stage evaluate
 uv run python -m investagents.ml.country_terms             # bloc E : liste des pays
 uv run python -m investagents.ml.run_blocE --stage evaluate  # bloc E : une seule fois
 uv run python -m investagents.report.build                 # ce rapport (md, html, pdf)
-uv run streamlit run src/investagents/app/streamlit_app.py # démo
+uv run streamlit run src/investagents/app/streamlit_app.py # démo en local
 ```
 
 Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir `kaggle/blocC/` et `kaggle/blocD/`.

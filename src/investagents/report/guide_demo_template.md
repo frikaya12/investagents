@@ -7,7 +7,8 @@ résultats (`report/metrics.py`) : si un résultat change, le guide change avec 
 
 1. La vitrine : `docs/index.html` (en ligne sur GitHub Pages, ou en double-cliquant sur le fichier :
    elle marche sans internet).
-2. La démo Streamlit (en ligne, ou en local : voir le plan B). Cliquer sur **« Mode présentation »**
+2. La démo Streamlit : <https://investagents.streamlit.app> (en local : voir le plan B). L'ouvrir quelques minutes
+   avant : le premier chargement peut être long. Cliquer sur **« Mode présentation »**
    dans la barre latérale : menus masqués, texte agrandi, boutons « Précédente / Suivante » en haut.
 3. Le rapport PDF `reports/rapport_final.pdf`, en réserve.
 

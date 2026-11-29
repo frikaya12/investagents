@@ -261,14 +261,19 @@ def test_links_and_resources():
 
 @pytest.mark.network
 def test_external_links_respond():
+    import http.cookiejar
     import urllib.request
 
+    # cookies : Streamlit Cloud met la session en place par redirections avant de servir l'app
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+    )
     html = INDEX.read_text(encoding="utf-8")
     urls = set(re.findall(r'https://[^"\s<>`]+', html)) - {"https://"}
     assert urls
     for u in sorted(urls):
         req = urllib.request.Request(u, method="GET", headers={"User-Agent": "investagents-tests"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with opener.open(req, timeout=40) as resp:
             assert resp.status < 400, u
 
 
@@ -344,3 +349,21 @@ def test_data_description_is_generated_and_complete():
         path = ROOT / "src" / Path(*mod.split("."))
         assert path.with_suffix(".py").exists(), mod
     assert re.findall(r"\| (\d{4}-\d{2}-\d{2})", text), "dates de téléchargement"
+
+
+DEMO_URL = "https://investagents.streamlit.app"
+
+
+def test_demo_url_is_everywhere():
+    """L'adresse de la démo en ligne est dans la vitrine, le README, le rapport, le guide et le
+    script ; la formule « bientôt en ligne » a disparu."""
+    html = INDEX.read_text(encoding="utf-8")
+    assert f'demo: "{DEMO_URL}"' in html
+    assert f'id="demo-link" href="{DEMO_URL}"' in html
+    assert f'id="demo-end" href="{DEMO_URL}"' in html
+    for rel in ("README.md", "reports/rapport_final.md", "docs/rapport.html",
+                "docs/guide_demo.md", "docs/script_video.md"):  # fmt: skip
+        assert DEMO_URL in (ROOT / rel).read_text(encoding="utf-8"), rel
+    for rel in ("docs/index.html", "README.md", "docs/guide_demo.md",
+                "src/investagents/report/site_template.html"):  # fmt: skip
+        assert "bientôt en ligne" not in (ROOT / rel).read_text(encoding="utf-8").lower(), rel

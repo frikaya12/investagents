@@ -43,3 +43,12 @@ def test_presentation_structure_and_numbers():
     assert "prédisent mieux que le texte" not in low.replace("ne prédisent pas mieux", "")
     for f in presentation.FIGURES:
         assert (presentation.FIG / f"{f}.png").exists()
+
+
+def test_last_slide_links_to_online_demo():
+    """Dernière diapositive : les quatre liens en ligne, dont la démo, sont cliquables."""
+    last = pptx.Presentation(str(presentation.OUT)).slides[-1]
+    links = [r.hyperlink.address for sh in last.shapes if sh.has_text_frame
+             for p in sh.text_frame.paragraphs for r in p.runs if r.hyperlink.address]
+    assert links == [presentation.VITRINE, presentation.VITRINE + "rapport.html",
+                     presentation.REPO, presentation.DEMO]

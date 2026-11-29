@@ -20,6 +20,9 @@ En bref (test 2012–2017, évalué une fois après gel sur la validation) :
 - Coffre-fort (données neuves, évaluées une fois) : M1 au niveau du hasard (AUC-ROC 0,509) ; M1-texte
   non concluant (78 projets seulement, refus 403 du serveur de documents).
 
+**En ligne** : [démo](https://investagents.streamlit.app) · [vitrine](https://frikaya12.github.io/investagents/) ·
+[rapport](https://frikaya12.github.io/investagents/rapport.html)
+
 ## Lancer la démo
 
 ```bash
@@ -40,13 +43,10 @@ agrandi, boutons « Précédente / Suivante »). Thème dans `.streamlit/config.
   `uv run python -m investagents.report.site` (aussi lancé par `report.build`). Les comptes du nuage
   de points viennent de `experiments/site/census.json` (`uv run python -m investagents.report.site_data`,
   données locales nécessaires). `tests/test_site.py` vérifie chiffres, liens et poids.
-- **Démo** : Streamlit Community Cloud. New app → ce dépôt, branche `main`, fichier principal
-  `src/investagents/app/streamlit_app.py`, Python 3.12. Les dépendances de la démo seule sont dans
-  `src/investagents/app/requirements.txt` (pas de spaCy, d'embeddings ni de LLM).
-  À vérifier au premier déploiement : que Streamlit Cloud prend bien ce fichier (dossier du point
-  d'entrée) plutôt que `uv.lock` / `pyproject.toml` à la racine.
-- Après le déploiement, renseigner l'adresse de la démo dans le gabarit
-  `src/investagents/report/site_template.html` (constante `LINKS.demo`), puis régénérer la page.
+- **Démo en ligne** : <https://investagents.streamlit.app> (Streamlit Community Cloud, branche `main`,
+  fichier principal `src/investagents/app/streamlit_app.py`, Python 3.12 ; dépendances de la démo
+  seule dans `src/investagents/app/requirements.txt`, sans spaCy, embeddings ni LLM). Son adresse
+  est la constante `LINKS.demo` du gabarit de la vitrine.
 
 ## Soutenance
 

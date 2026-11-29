@@ -935,6 +935,8 @@ sont dans le dépôt.</p>
 </blockquote>
 <p><strong>En technique.</strong> Python 3.12, <code>uv</code>. Chaque étape écrit ses résultats dans <code>experiments/</code> et son
 rapport dans <code>reports/</code>.</p>
+<p><strong>En ligne.</strong> Démo : <a href="https://investagents.streamlit.app">https://investagents.streamlit.app</a> · vitrine : <a href="https://frikaya12.github.io/investagents/">https://frikaya12.github.io/investagents/</a> ·
+code : <a href="https://github.com/frikaya12/investagents">https://github.com/frikaya12/investagents</a>.</p>
 <pre><code class="language-bash">uv sync                                                    # installer
 uv run pytest &amp;&amp; uv run ruff check .                       # tests (hors réseau) et lint
 uv run python -m investagents.data.ieg                     # notes IEG
@@ -958,7 +960,7 @@ uv run python -m investagents.ml.run_vault --stage evaluate
 uv run python -m investagents.ml.country_terms             # bloc E : liste des pays
 uv run python -m investagents.ml.run_blocE --stage evaluate  # bloc E : une seule fois
 uv run python -m investagents.report.build                 # ce rapport (md, html, pdf)
-uv run streamlit run src/investagents/app/streamlit_app.py # démo
+uv run streamlit run src/investagents/app/streamlit_app.py # démo en local
 </code></pre>
 <p>Les passages LLM tournent sur Kaggle (GPU T4 gratuits) : voir <code>kaggle/blocC/</code> et <code>kaggle/blocD/</code>.</p>
 <h2 id="s-16">16. Attributions et usage de l&#x27;IA</h2>

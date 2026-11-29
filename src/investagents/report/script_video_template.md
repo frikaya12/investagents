@@ -7,7 +7,8 @@
 
 - Écran en 1920 × 1080, notifications coupées.
 - Ouvrir `reports/presentation.pptx` en mode diaporama.
-- Lancer la démo : `uv run streamlit run src/investagents/app/streamlit_app.py`, puis cliquer sur
+- Ouvrir la démo : https://investagents.streamlit.app (ou en local :
+  `uv run streamlit run src/investagents/app/streamlit_app.py`), puis cliquer sur
   **« Mode présentation »** dans la barre latérale (menus masqués, texte agrandi).
 - Garder la Fiche projet prête sur le premier projet de la liste.
 

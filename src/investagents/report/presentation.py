@@ -15,6 +15,7 @@ python-pptx, matplotlib).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from investagents.report.metrics import (
@@ -39,6 +40,7 @@ AMBER, RED, BLUE = "F2A33A", "C9604F", "5A92E6"
 SERIF, SANS, MONO = "Cambria", "Calibri", "Consolas"
 VITRINE = "https://frikaya12.github.io/investagents/"
 REPO = "https://github.com/frikaya12/investagents"
+DEMO = "https://investagents.streamlit.app"
 
 
 def h(c: str) -> str:
@@ -270,6 +272,20 @@ class Deck:
         self.prs.slide_width, self.prs.slide_height = Inches(13.333), Inches(7.5)
         self.layout = self.prs.slide_layouts[6]  # vierge
 
+    def set_link_color(self, color: str) -> None:
+        """Les liens prennent la couleur « hlink » du thème (bleu foncé par défaut, illisible sur
+        fond encre) : on la remplace dans le thème du masque."""
+        from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+
+        theme = self.prs.slide_master.part.part_related_by(RT.THEME)
+        xml = theme.blob.decode("utf-8")
+        for tag in ("hlink", "folHlink"):
+            xml, n = re.subn(rf"<a:{tag}>.*?</a:{tag}>",
+                             f'<a:{tag}><a:srgbClr val="{color}"/></a:{tag}>', xml, flags=re.S)
+            if n != 1:
+                raise ValueError(f"couleur « {tag} » introuvable dans le thème")
+        theme._blob = xml.encode("utf-8")
+
     def slide(self, notes: str):
         from pptx.dml.color import RGBColor
 
@@ -310,6 +326,8 @@ class Deck:
                 f.bold = opt.get("bold", bold)
                 f.italic = opt.get("italic", False)
                 f.color.rgb = RGBColor.from_string(opt.get("color", color))
+                if opt.get("link"):
+                    r.hyperlink.address = opt["link"]
         return box
 
     def label(self, s, txt, y=0.42):
@@ -374,6 +392,7 @@ def build(m: Metrics | None = None, out: Path = OUT, fig_dir: Path = FIG) -> Pat
     t, r = m.txt, m.raw
     figs = build_figures(m, fig_dir)
     d = Deck()
+    d.set_link_color(AMBER)
     n = 0
 
     def nxt(notes):
@@ -642,16 +661,16 @@ def build(m: Metrics | None = None, out: Path = OUT, fig_dir: Path = FIG) -> Pat
 
     # 16. Démo et liens
     s = nxt("Place à la démo. Je vais ouvrir une fiche projet, rejouer le débat des agents enregistré, montrer les "
-            "citations vérifiées, puis révéler l'issue réelle. Tout est en ligne : la vitrine, le rapport et le "
-            "code. Merci de votre attention.")
+            "citations vérifiées, puis révéler l'issue réelle. Tout est en ligne : la vitrine, le rapport, le "
+            "code et la démo. Merci de votre attention.")
     d.label(s, "Démo et liens")
     d.title(s, "Place à la démo")
     links = [("Vitrine", VITRINE), ("Rapport final", VITRINE + "rapport.html"), ("Code et données", REPO),
-             ("Démo Streamlit", "lien sur la vitrine · en local : uv run streamlit run src/investagents/app/streamlit_app.py")]  # fmt: skip
+             ("Démo Streamlit", DEMO)]
     for i, (k, v) in enumerate(links):
         y = 2.2 + i * 1.05
         d.text(s, 0.6, y, 3.2, 0.5, k, size=22, font=SERIF)
-        d.text(s, 3.9, y + 0.07, 8.8, 0.5, v, size=15, font=MONO, color=AMBER if i < 3 else BONE2)
+        d.text(s, 3.9, y + 0.07, 8.8, 0.5, [[(v, {"link": v})]], size=15, font=MONO, color=AMBER)
     d.text(s, 0.6, 6.4, 12, 0.4, "Données IEG © Banque mondiale, CC BY 4.0 · débat adapté de DIALECTIC (MIT) · "
            "Qwen2.5-7B-Instruct (Apache 2.0) · code MIT", size=11, color=BONE3)  # fmt: skip
 

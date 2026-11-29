@@ -42,7 +42,6 @@
   .nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
   .nav a { color: var(--bone-2); text-decoration: none; }
   .nav a:hover { color: var(--bone); }
-  .nav .soon { color: var(--bone-3); }
 
   /* ---------- hero ---------- */
   .hero { padding: 64px 0 0; }
@@ -225,7 +224,6 @@
   .end-links a + a, .end-links a + span, .end-links span + a { padding-left: 24px; border-left: 1px solid var(--rule); }
   .end-links a:hover { color: var(--amber); }
   .end-links small { display: block; font: 13px var(--sans); color: var(--bone-3); margin-top: 4px; }
-  .end-links .soon { color: var(--bone-3); }
   .how { color: var(--bone-2); font-size: 15px; max-width: 75ch; margin-top: 30px; }
   .credits { color: var(--bone-3); font-size: 13px; line-height: 1.6; max-width: 90ch; padding: 40px 0 56px; }
   @media (max-width: 760px) {
@@ -253,7 +251,7 @@
     <a class="brand" href="#">InvestAgents</a>
     <nav class="nav" aria-label="Liens">
       <a href="rapport.html">Rapport</a>
-      <a id="demo-link" href="#">Démo</a>
+      <a id="demo-link" href="https://investagents.streamlit.app">Démo</a>
       <a class="hide-sm" id="repo-link" href="#">Code</a>
     </nav>
   </header>
@@ -486,7 +484,7 @@
     <h2>Un résultat négatif, établi proprement, vaut mieux qu'un succès fragile</h2>
     <div class="end-links">
       <a href="rapport.html">Le rapport final<small>méthode, chiffres et limites, généré depuis les résultats</small></a>
-      <a id="demo-end" href="#">La démo<small>parcourir les dossiers notés, régler α, voir les citations</small></a>
+      <a id="demo-end" href="https://investagents.streamlit.app">La démo<small>parcourir les dossiers notés, régler α, voir les citations</small></a>
       <a id="repo-end" href="#">Le code<small>code, tests et protocole sur GitHub</small></a>
     </div>
     <p class="how">Modèle de langage&nbsp;: Qwen2.5 7B, en local via Ollama, sur les GPU gratuits de Kaggle (coût LLM&nbsp;:
@@ -508,17 +506,11 @@
 const DATA = /*@@DATA@@*/null;
 const LINKS = {
   repo: "https://github.com/frikaya12/investagents",
-  demo: "",  // adresse de la démo Streamlit, à renseigner
+  demo: "https://investagents.streamlit.app",
 };
 document.getElementById("repo-link").href = LINKS.repo;
 document.getElementById("repo-end").href = LINKS.repo;
-for (const id of ["demo-link", "demo-end"]) {
-  const d = document.getElementById(id);
-  if (LINKS.demo) { d.href = LINKS.demo; continue; }
-  d.removeAttribute("href"); d.classList.add("soon");
-  if (id === "demo-link") d.textContent = "Démo : bientôt en ligne";
-  else d.firstChild.textContent = "La démo, bientôt en ligne";
-}
+for (const id of ["demo-link", "demo-end"]) document.getElementById(id).href = LINKS.demo;
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
