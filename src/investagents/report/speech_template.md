@@ -135,7 +135,7 @@ paramètres. Toutes ces limites sont écrites dans le rapport et dans l'applicat
 ## Diapositive 15 · Conclusion
 
 Pour conclure. Le machine learning prédit faiblement : {{site_m1t_aucpr_v}} contre
-{{base_test_text}} pour le hasard, et il ne tient pas sur des données neuves. Les notes des agents
+{{base_test_text}} pour le hasard, et le modèle à variables chiffrées ne tient pas sur des données neuves. Les notes des agents
 ne prédisent pas l'échec : {{site_c_m3_aucpr_v}} contre {{c_base}}. En revanche, les agents
 justifient chaque décision avec des sources vérifiées, à {{com_quotes_pct}}. Mon résultat principal
 est donc négatif pour la prédiction, et positif pour l'explication. Un résultat négatif, établi proprement, vaut mieux qu'un succès fragile. Le code, le rapport et la démo sont en ligne, pour que chacun puisse tout vérifier. Je vais maintenant vous

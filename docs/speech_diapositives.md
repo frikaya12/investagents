@@ -5,7 +5,7 @@
 est lu dans les fichiers de résultats (`report/metrics.py`). Durées estimées à 130 mots par
 minute (débit oral posé). La dernière phrase de chaque diapositive est la transition.*
 
-**Durée totale estimée : 12 min 27 s** pour les 16 diapositives (1619 mots à 130 mots par minute). La démo vidéo vient ensuite.
+**Durée totale estimée : 12 min 29 s** pour les 16 diapositives (1623 mots à 130 mots par minute). La démo vidéo vient ensuite.
 
 ## Diapositive 1 · Des agents d'IA savent-ils choisir les projets à financer ?
 
@@ -163,10 +163,10 @@ paramètres. Toutes ces limites sont écrites dans le rapport et dans l'applicat
 
 ## Diapositive 15 · Conclusion
 
-*≈ 43 s · 94 mots*
+*≈ 45 s · 98 mots*
 
 Pour conclure. Le machine learning prédit faiblement : 0,297 contre
-0,216 pour le hasard, et il ne tient pas sur des données neuves. Les notes des agents
+0,216 pour le hasard, et le modèle à variables chiffrées ne tient pas sur des données neuves. Les notes des agents
 ne prédisent pas l'échec : 0,200 contre 0,213. En revanche, les agents
 justifient chaque décision avec des sources vérifiées, à 99,8 %. Mon résultat principal
 est donc négatif pour la prédiction, et positif pour l'explication. Un résultat négatif, établi proprement, vaut mieux qu'un succès fragile. Le code, le rapport et la démo sont en ligne, pour que chacun puisse tout vérifier. Je vais maintenant vous
