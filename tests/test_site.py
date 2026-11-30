@@ -331,6 +331,39 @@ def test_video_script_is_generated_timed_and_aligned():
     assert "p ≤" not in text and "prédisent mieux" not in text.replace("ne prédisent pas mieux", "")
 
 
+def test_slide_speech_is_generated_ordered_and_timed():
+    """docs/speech_diapositives.md : à jour, les 16 titres dans l'ordre exact du pptx, 4 à 8
+    phrases par diapositive, une transition (sauf la dernière), 12 à 13 minutes au total."""
+    from pptx import Presentation
+
+    from investagents.report import build
+
+    m = load()
+    template = build.SPEECH_TEMPLATE.read_text(encoding="utf-8")
+    assert build.template_keys(template) <= set(m.txt)
+    text = build.SPEECH_OUT.read_text(encoding="utf-8")
+    assert text == build.render_speech(m), "relancer report.build"
+    sections = build.speech_sections(text)
+    assert [h.split(" · ")[0] for h, _ in sections] == [f"Diapositive {i}" for i in range(1, 17)]
+    deck = Presentation(str(ROOT / "reports" / "presentation.pptx"))
+    deck_text = [" ".join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame)
+                 for s in deck.slides]  # fmt: skip
+    for (head, body), slide_text in zip(sections, deck_text, strict=True):
+        title = head.split(" · ", 1)[1]
+        assert title.lower() in " ".join(slide_text.split()).lower(), title
+        n = len(re.findall(r"[.?!](?=\s|$)", body))
+        assert 4 <= n <= 8, (head, n)
+    for _, body in sections[:-1]:  # transition : la dernière phrase annonce la suite
+        last = re.split(r"(?<=[.?!])\s", body)[-1].lower()
+        assert any(w in last for w in ("voici", "voyons", "passons", "reste", "venons", "il faut",
+                                       "il restait", "je commence", "je termine", "je vais",
+                                       "commence par", "pour cela")), last  # fmt: skip
+    total = sum(build.speech_seconds(b) for _, b in sections)
+    assert 12 * 60 <= total <= 13 * 60, total
+    low = text.lower()
+    assert "p ≤" not in text and "prédisent mieux" not in low.replace("ne prédisent pas mieux", "")
+
+
 def test_data_description_is_generated_and_complete():
     """docs/donnees.md : à jour, chaque source avec lien, licence et date, traitements,
     versionnement, et des commandes de téléchargement qui existent dans le code."""

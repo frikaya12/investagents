@@ -36,6 +36,9 @@ AIDE_OUT = ROOT / "docs" / "aide_memoire.md"
 AIDE_HTML = ROOT / "docs" / "aide_memoire.html"
 SCRIPT_TEMPLATE = Path(__file__).with_name("script_video_template.md")
 SCRIPT_OUT = ROOT / "docs" / "script_video.md"
+SPEECH_TEMPLATE = Path(__file__).with_name("speech_template.md")
+SPEECH_OUT = ROOT / "docs" / "speech_diapositives.md"
+SPEECH_WPM = 130  # débit oral posé, en mots par minute (hypothèse affichée dans le document)
 DONNEES_TEMPLATE = Path(__file__).with_name("donnees_template.md")
 DONNEES_OUT = ROOT / "docs" / "donnees.md"
 BLOC_E_TEMPLATE = Path(__file__).with_name("blocE_template.md")
@@ -226,6 +229,43 @@ def render_script(m: Metrics) -> str:
     return _generated(SCRIPT_TEMPLATE) + fill(SCRIPT_TEMPLATE.read_text(encoding="utf-8"), m)
 
 
+def speech_sections(text: str) -> list[tuple[str, str]]:
+    """Découpe le texte oral en (titre de diapositive, texte à dire), dans l'ordre."""
+    parts = re.split(r"^## ", text, flags=re.M)[1:]
+    out = []
+    for part in parts:
+        head, _, body = part.partition(NL)
+        body = re.sub(r"^\*≈[^\n]*\*$", "", body, flags=re.M)  # ligne de durée ajoutée au rendu
+        out.append((head.strip(), " ".join(body.split())))
+    return out
+
+
+def speech_seconds(body: str) -> float:
+    """Durée orale estimée d'un texte : nombre de mots / débit SPEECH_WPM."""
+    return len(body.split()) * 60 / SPEECH_WPM
+
+
+def render_speech(m: Metrics) -> str:
+    """Texte oral des 16 diapositives (docs/speech_diapositives.md), avec la durée estimée de
+    chacune et le total. Les durées sont calculées ici, en Python, à partir du nombre de mots."""
+    text = fill(SPEECH_TEMPLATE.read_text(encoding="utf-8"), m)
+    sections = speech_sections(text)
+    total = 0.0
+    for head, body in sections:
+        sec = speech_seconds(body)
+        total += sec
+        line = f"*≈ {round(sec)} s · {len(body.split())} mots*"
+        text = text.replace(f"## {head}{NL}", f"## {head}{NL}{NL}{line}{NL}", 1)
+    mins, secs = divmod(round(total), 60)
+    words = sum(len(b.split()) for _, b in sections)
+    summary = (
+        f"**Durée totale estimée : {mins} min {secs:02d} s** pour les {len(sections)} diapositives "
+        f"({words} mots à {SPEECH_WPM} mots par minute). La démo vidéo vient ensuite."
+    )
+    text = text.replace("@@TOTAL@@", summary).replace("@@WPM@@", str(SPEECH_WPM))
+    return _generated(SPEECH_TEMPLATE) + text
+
+
 def render_donnees(m: Metrics) -> str:
     """Description des données (docs/donnees.md) : sources, traitements, versionnement."""
     return _generated(DONNEES_TEMPLATE) + fill(DONNEES_TEMPLATE.read_text(encoding="utf-8"), m)
@@ -390,6 +430,7 @@ def main() -> None:
     RESUME_OUT.write_text(render_resume(m), encoding="utf-8")
     GUIDE_OUT.write_text(render_guide(m), encoding="utf-8")
     SCRIPT_OUT.write_text(render_script(m), encoding="utf-8")
+    SPEECH_OUT.write_text(render_speech(m), encoding="utf-8")
     DONNEES_OUT.write_text(render_donnees(m), encoding="utf-8")
     AIDE_OUT.write_text(render_aide(m), encoding="utf-8")
     AIDE_HTML.write_text(render_aide_html(m), encoding="utf-8")
