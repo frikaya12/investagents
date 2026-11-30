@@ -1,0 +1,139 @@
+1
+00:00:01,001 --> 00:00:04,889
+Des agents d'IA savent-ils choisir les projets à financer ?
+
+2
+00:00:05,416 --> 00:00:11,776
+InvestAgents l'a testé sur 8 260 vrais projets de la Banque mondiale, dont on connaît l'issue.
+
+3
+00:00:12,298 --> 00:00:19,378
+L'accueil donne la réponse en trois chiffres : le texte du dossier, les notes du comité, et le portefeuille.
+
+4
+00:00:19,900 --> 00:00:24,844
+Comment lire : comparez chaque chiffre au hasard, écrit juste en dessous.
+
+5
+00:00:25,362 --> 00:00:33,186
+Le texte obtient une AUC-PR de 0,297, contre 0,216 pour le hasard.
+
+6
+00:00:33,704 --> 00:00:39,608
+Les notes du comité font 0,200, contre 0,213.
+
+7
+00:00:40,116 --> 00:00:45,420
+À retenir : le texte prédit un peu ; les notes du comité, non.
+
+8
+00:00:55,762 --> 00:01:01,762
+La fiche rejoue le débat enregistré des agents, sur un vrai projet de la période de validation.
+
+9
+00:01:02,371 --> 00:01:08,611
+D'abord, l'avocat Pour défend le projet. Chaque argument cite une phrase du dossier.
+
+10
+00:01:09,130 --> 00:01:13,522
+Puis l'avocat Contre cherche les faiblesses, avec la même règle.
+
+11
+00:01:14,188 --> 00:01:17,860
+Ensuite, le juge donne cinq notes sur dix.
+
+12
+00:01:18,387 --> 00:01:24,531
+Ce tampon compte les citations retrouvées mot pour mot par Python : ici, 10 citations sur 10.
+
+13
+00:01:25,594 --> 00:01:37,282
+Enfin, l'issue réelle, selon l'IEG : plutôt satisfaisant. Le juge donnait 6,2 sur 10, le machine learning 85 % de chances de réussite.
+
+14
+00:01:37,794 --> 00:01:41,154
+Attention : un seul projet ne prouve rien.
+
+15
+00:01:45,207 --> 00:01:49,575
+Les résultats comparent tous les modèles, sur des projets jamais vus.
+
+16
+00:01:50,101 --> 00:01:56,485
+Comment lire : le trait pointillé est le hasard ; un point plein, en ambre, est nettement au-dessus.
+
+17
+00:01:57,005 --> 00:02:03,413
+Seuls les modèles qui lisent le texte se détachent. Les notes du juge restent au hasard.
+
+18
+00:02:03,924 --> 00:02:16,836
+Sur le coffre-fort, 700 projets neufs, l'AUC-ROC des variables chiffrées passe de 0,567 à 0,509. Or 0,5, c'est le hasard.
+
+19
+00:02:20,779 --> 00:02:30,019
+Ici, on choisit les projets sous un budget limité. En haut, les indicateurs du portefeuille ; en dessous, une carte par projet.
+
+20
+00:02:30,515 --> 00:02:35,195
+Le curseur alpha règle le poids entre le machine learning et le comité.
+
+21
+00:02:40,974 --> 00:02:43,782
+Je donne plus de poids au comité.
+
+22
+00:02:44,285 --> 00:02:48,317
+30 projets entrent, en ambre, et 26 sortent.
+
+23
+00:02:48,833 --> 00:02:59,369
+La note d'impact passe de 7,09 à 7,60, mais la réussite attendue baisse, de 84,3 % à 79,7 %.
+
+24
+00:02:59,879 --> 00:03:15,623
+Sur les projets de test, le machine learning choisit 85,3 % de projets réussis, contre 77,2 % au hasard. Mais sur un groupe voisin de projets, avec 16 projets de moins, il descend à 80,5 %.
+
+25
+00:03:16,130 --> 00:03:22,298
+À retenir : c'est une aide à la décision. Le choix du poids revient au décideur.
+
+26
+00:03:25,640 --> 00:03:33,080
+Deux familles d'agents : les juges, qui débattent et notent, et les extracteurs, qui relèvent dix-neuf facteurs de risque.
+
+27
+00:03:33,595 --> 00:03:39,835
+Comment lire : les citations mesurent la fiabilité ; l'AUC-PR mesure la prédiction.
+
+28
+00:03:40,343 --> 00:03:49,127
+99,8 % des citations sont exactes, mais les notes font 0,200 en AUC-PR : le niveau du hasard.
+
+29
+00:03:49,642 --> 00:03:54,178
+Et aucun projet n'a été reconnu de mémoire : 0 / 50.
+
+30
+00:03:57,202 --> 00:04:02,434
+La dernière page liste les limites : chaque carte est une raison de rester prudent.
+
+31
+00:04:02,950 --> 00:04:09,670
+Par exemple, sur les 700 projets du coffre-fort, seuls 78 textes ont pu être téléchargés.
+
+32
+00:04:10,175 --> 00:04:14,519
+À retenir : des résultats honnêtes, mais modestes.
+
+33
+00:04:17,628 --> 00:04:20,652
+Le machine learning prédit faiblement.
+
+34
+00:04:21,162 --> 00:04:27,594
+Les agents ne prédisent pas mieux que le texte, mais ils expliquent chaque décision avec des citations vérifiées.
+
+35
+00:04:28,100 --> 00:04:42,692
+Les limites sont réelles : un signal faible, un coffre-fort qui passe de 0,567 à 0,509, et un portefeuille fragile, 85,3 % ou 80,5 % selon le groupe de projets.
