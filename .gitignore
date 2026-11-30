@@ -44,3 +44,6 @@ docs/Cahier_des_charges_v3_InvestAgents.pdf
 
 # --- Sauvegardes git (jamais dans le dépôt)
 *.bundle
+
+# --- Vidéos de démo : trop lourdes pour le dépôt (générées par report/demo_video.py)
+reports/*.mp4
